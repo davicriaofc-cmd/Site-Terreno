@@ -468,7 +468,7 @@ var nocturno = false;
 var COR = {
   relva:0x879A5F, relvaEsc:0x76855A, paviment:0xCFC6AE, pedra:0xBDB49B,
   parede:0xF2EDE0, paredeQ:0xE8E0CE, laje:0xDCD3BC, vidro:0x33414B,
-  painel:0x18212C, agua:0x3E9BC4, deck:0xD2C5A6, tronco:0x5B4B36,
+  painel:0x18212C, agua:0x35C9C0, deck:0xD2C5A6, tronco:0x5B4B36,
   copa:0x4C5E34, copaClara:0x62764A, alcatrao:0x3B3F3C, terra:0x8A7C61,
   telha:0xA85C3C, telhaEsc:0x8E4A2E, ouro:0xB08D3E, metal:0x8E948F
 };
@@ -1046,7 +1046,7 @@ function construirProjeto(){
   tanque.position.set(P.x, -0.4, P.z); tanque.rotation.y = pr; scene.add(tanque);
   var agua = caixa(P.w-0.5, 1.5, P.d-0.5, MAT.agua);
   agua.position.set(P.x, -0.25, P.z); agua.rotation.y = pr; scene.add(agua);
-  MAT.agua.emissive = new THREE.Color(0x2FA8D6); MAT.agua.emissiveIntensity = 0;
+  MAT.agua.emissive = new THREE.Color(0x39D5CB); MAT.agua.emissiveIntensity = 0;
   EMISSIVOS.push({m:MAT.agua, i:0.75});
   var luzPiscina = new THREE.PointLight(0x62C8EE, 0, 46, 2);
   luzPiscina.position.set(P.x, 2.2, P.z);

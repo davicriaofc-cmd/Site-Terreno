@@ -372,6 +372,7 @@ contido, sem emojis.
   o CSS e o JS, e nada dela ficou no site.
 - **Maquete como último painel do hero**, depois de "O terreno em números". Ver
   "A maquete no hero (último painel)". Nada de WebGL até a pessoa chegar a esse painel.
+- **Água da piscina turquesa** (`COR.agua` 0x35C9C0, emissiva leve), como na referência.
 - **`three.js` só a pedido** — `carregarThree()` injeta o script quando o
   Modelo 1 abre. Não há pedido nenhum no arranque da página.
 - **Maquete mais realista** — MeshStandardMaterial com rugosidade, sol mais
