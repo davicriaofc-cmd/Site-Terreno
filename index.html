@@ -501,13 +501,10 @@
 <div class="menu-panel" id="menuPanel">
   <div class="eyebrow">Navegar</div>
   <h3>O Terreno</h3>
-  <a class="model-row" href="#estado"><span class="name"><span class="model-i">01</span>Estado do processo</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#pisos"><span class="name"><span class="model-i">02</span>O hotel piso a piso</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#corte"><span class="name"><span class="model-i">03</span>O edifício em corte</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#modelos"><span class="name"><span class="model-i">04</span>5 estudos volumétricos</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#porque-agora"><span class="name"><span class="model-i">05</span>Porquê agora e o roteiro</span><span class="tag">VER</span></a>
+  <a class="model-row" href="#pisos"><span class="name"><span class="model-i">01</span>O hotel piso a piso</span><span class="tag">VER</span></a>
+  <a class="model-row" href="#modelos"><span class="name"><span class="model-i">02</span>5 estudos volumétricos</span><span class="tag">VER</span></a>
   <button class="model-row model-row--toggle" id="modelosToggle" aria-expanded="false" aria-controls="modelosSubmenu">
-    <span class="name"><span class="model-i">06</span>Modelos</span><span class="chev">›</span>
+    <span class="name"><span class="model-i">03</span>Modelos</span><span class="chev">›</span>
   </button>
   <div class="submenu" id="modelosSubmenu">
     <a href="#" data-modelo="1"><span><span class="sub-i">01</span>Modelo 1</span><span class="tag">ABRIR</span></a>
@@ -599,43 +596,6 @@
   <span class="area-tag">17.500 m² · reclassificação em curso</span>
 </div>
 
-<section id="estado" class="reveal">
-  <div class="section-head">
-    <div class="eyebrow">Enquadramento urbanístico</div>
-    <h2>Onde o processo está, hoje</h2>
-    <p>Reunião com a Arq. Ana Bela, chefe de divisão do Departamento de Urbanismo, esclareceu o estado da classificação do terreno e do Plano Diretor Municipal (PDM).</p>
-  </div>
-  <div class="status-list">
-    <div class="status-row">
-      <div class="status-text">
-        <h3>Classificação atual: Equipamento</h3>
-        <p>Não permite construção de hotel — Equipamento destina-se a usos como piscinas públicas, campos desportivos ou parques.</p>
-      </div>
-      <span class="tag tag-pending">A alterar</span>
-    </div>
-    <div class="status-row">
-      <div class="status-text">
-        <h3>Classificação prevista: Serviços e Turismo</h3>
-        <p>A Câmara Municipal de Montemor-o-Novo já incluiu esta reclassificação no novo PDM, precisamente para permitir a construção do hotel.</p>
-      </div>
-      <span class="tag tag-ok">Já incluída no PDM</span>
-    </div>
-    <div class="status-row">
-      <div class="status-text">
-        <h3>Plano Diretor Municipal em revisão</h3>
-        <p>A conclusão estava prevista para o ano anterior; a mudança de executivo atrasou a publicação da versão final. Nenhum projeto pode ser aprovado enquanto isso não acontecer — mas alterações a cotas, índices e classificações podem ser pedidas nesta fase.</p>
-      </div>
-      <span class="tag tag-progress">Em curso</span>
-    </div>
-    <div class="status-row">
-      <div class="status-text">
-        <h3>Postes de eletricidade e telecomunicações</h3>
-        <p>A remoção dos postes de betão de média tensão e dos postes de madeira de telecomunicações fica a nosso cargo, e pode ser solicitada assim que houver um projeto aprovado.</p>
-      </div>
-      <span class="tag tag-pending">Planeado</span>
-    </div>
-  </div>
-</section>
 
 
 <section id="pisos" class="reveal">
@@ -662,36 +622,6 @@
   </div>
 </section>
 
-<section id="corte" class="reveal">
-  <div class="section-head">
-    <div class="eyebrow">O edifício em corte</div>
-    <h2>O que cabe em altura</h2>
-    <p>O regulamento não limita só a área — limita a forma. Três pisos dentro de 12 m de fachada, subsolo sem limite, e duas coisas fora da contagem: a explanada no topo e as piscinas. Cada modelo usa esse envelope de maneira diferente.</p>
-  </div>
-
-  <div class="corte-abas" id="corteAbas" role="tablist" aria-label="Corte por modelo">
-    <button class="corte-aba" data-corte="1" role="tab" aria-selected="true">Modelo 1</button>
-    <button class="corte-aba" data-corte="2" role="tab" aria-selected="false">Modelo 2</button>
-    <button class="corte-aba" data-corte="3" role="tab" aria-selected="false">Modelo 3</button>
-    <button class="corte-aba" data-corte="4" role="tab" aria-selected="false">Modelo 4</button>
-    <button class="corte-aba" data-corte="5" role="tab" aria-selected="false">Modelo 5</button>
-  </div>
-  <div class="corte-nome" id="corteNome">U-Resort centralizado</div>
-
-  <div class="corte-wrap">
-    <svg class="corte-svg" id="corteSvg" viewBox="0 0 820 560" role="img" aria-label="Corte esquemático do edifício"></svg>
-    <ul class="corte-list">
-      <li><span>Pisos acima do solo</span><span id="corteKPisos">3</span></li>
-      <li><span>Altura de fachada</span><span>até 12 m</span></li>
-      <li><span>Altura deste modelo</span><span id="corteKAltura">11,4 m</span></li>
-      <li><span>Pisos em subsolo</span><span>sem limite</span></li>
-      <li><span>Explanada no topo</span><span>permitida</span></li>
-      <li><span>Piscinas</span><span>não contam</span></li>
-      <li><span>Postes a remover</span><span>a nosso cargo</span></li>
-    </ul>
-  </div>
-  <p class="nota-render">O envelope — 3 pisos, 12 m de fachada, subsolo livre — é o do regulamento em vigor e está confirmado. Os pé-direitos de cada piso e a distribuição de programa são uma proposta minha — pé-direito maior onde há programa público, 3,2 m nos pisos de quartos — e estão por confirmar com o arquiteto. Nenhum dos cinco esgota os 12 m; o Modelo 3 fica-se pelos dois pisos.</p>
-</section>
 
 
 <section id="modelos" class="modelos-section reveal">
@@ -741,62 +671,6 @@
   <p class="nota-areas">Estudo ilustrativo, sujeito à aprovação do índice alargado e da tipologia mista, e a projeto de licenciamento.</p>
 </section>
 
-<section id="porque-agora" class="reveal porque-section">
-  <div class="section-head">
-    <div class="eyebrow">Porquê agora, e o que se segue</div>
-    <h2>O momento em que vale a pena mexer</h2>
-  </div>
-<div class="porque-grid">
-    <div class="porque-card">
-      <div class="num">01</div>
-      <h3>O PDM está aberto</h3>
-      <p>Um Plano Diretor Municipal fixa-se por anos. Enquanto está em revisão, é possível pedir alterações a índices, cotas e classificação — depois de publicado, deixa de ser. É esta janela que estamos a usar.</p>
-    </div>
-    <div class="porque-card">
-      <div class="num">02</div>
-      <h3>O hospital de Évora traz procura</h3>
-      <p>O novo hospital em construção em Évora traz consigo procura de alojamento que a região ainda não tem — profissionais, famílias e estadias prolongadas. Montemor-o-Novo fica a cerca de 30&nbsp;km, no eixo para Lisboa. É o argumento que sustenta o pedido de tipologia mista.</p>
-    </div>
-    <div class="porque-card">
-      <div class="num">03</div>
-      <h3>A Câmara está do lado do projeto</h3>
-      <p>Urbanismo e Turismo já manifestaram apoio para dar prioridade ao processo, e a reclassificação para Serviços e Turismo foi incluída no novo PDM precisamente para permitir o hotel.</p>
-    </div>
-  </div>
-  <div class="section-head roteiro-head">
-    <div class="eyebrow">Roteiro</div>
-  </div>
-<div class="roadmap-list">
-    <div class="roadmap-item">
-      <div class="num">01</div>
-      <div class="body">
-        <h3>Pedido de aumento de índice de construção</h3>
-        <p>Junto ao Gabinete de Ordenamento do Território, com a Vereadora do Turismo Paula Martins — já reunidos, com abertura demonstrada.</p>
-      </div>
-    </div>
-    <div class="roadmap-item">
-      <div class="num">02</div>
-      <div class="body">
-        <h3>Pedido de tipologia de construção mista</h3>
-        <p>Autorização para hotel com casas de apoio, respondendo também à procura de alojamento gerada pelo novo hospital de Évora.</p>
-      </div>
-    </div>
-    <div class="roadmap-item">
-      <div class="num">03</div>
-      <div class="body">
-        <h3>Topografia e desenhos conceituais</h3>
-        <p>Em paralelo, com um arquiteto — para que, assim que a Câmara aprove índice e tipologia, o projeto esteja também pronto do nosso lado.</p>
-      </div>
-    </div>
-    <div class="roadmap-item">
-      <div class="num">04</div>
-      <div class="body">
-        <h3>Aprovação prioritária</h3>
-        <p>Urbanismo e Turismo já manifestaram apoio para dar prioridade ao projeto assim que estiver tudo pronto, por ser de interesse municipal.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 
 <div class="piso-overlay" id="pisoOverlay"></div>
@@ -1403,156 +1277,6 @@
 })();
 
 
-/* ---------------- CORTE POR MODELO (aba 1 a 5) ----------------
-   O envelope (3 pisos, 12 m, subsolo livre) vem do regulamento e é igual
-   para todos. O que muda é como cada estudo o usa. Os desenhos são gerados
-   a partir de CORTES, para se corrigirem num sítio só. */
-(function(){
-  const svg  = document.getElementById('corteSvg');
-  const abas = document.getElementById('corteAbas');
-  if(!svg || !abas) return;
-
-  /* Alturas em METROS, piso a piso, mais a platibanda que remata a fachada.
-     O envelope — 3 pisos e 12 m de fachada — é regulamento confirmado. A
-     repartição por piso é PROPOSTA, para o arquiteto confirmar ou corrigir:
-     pé-direito maior onde há programa público (receção, restaurante, spa,
-     pavilhão) e 3,2 m nos pisos de quartos, que é o corrente em hotelaria. */
-  const CORTES = {
-    '1': { nome:'U-Resort centralizado',
-      pisos:[ {m:4.0, t:'RÉS-DO-CHÃO · receção, restaurante, 3 salas'},
-              {m:3.2, t:'1.º PISO · quartos'},
-              {m:3.2, t:'2.º PISO · quartos'} ],
-      platibanda:1.0,
-      caves:[ 'CAVE −1 · estacionamento', 'CAVE −2 · áreas técnicas' ],
-      topo:'EXPLANADA — permitida',
-      agua:{t:'PISCINA AO CENTRO', y:0} },
-    '2': { nome:'Terraço linear com cascata',
-      pisos:[ {m:4.2, t:'RÉS-DO-CHÃO · receção e spa'},
-              {m:3.2, t:'1.º PISO · quartos'},
-              {m:3.2, t:'2.º PISO · quartos'} ],
-      platibanda:1.0,
-      caves:[ 'CAVE −1 · estacionamento e técnicas' ],
-      topo:'EXPLANADA — permitida',
-      agua:{t:'PISCINA SOBREELEVADA · borda infinita', y:-58} },
-    '3': { nome:'Vila alentejana desconstruída',
-      pisos:[ {m:3.8, t:'RÉS-DO-CHÃO · lounge, spa, salas de reunião'},
-              {m:3.2, t:'1.º PISO · quartos'} ],
-      platibanda:0.8,
-      caves:[ 'CAVE −1 · áreas técnicas' ],
-      topo:null,
-      agua:{t:'PISCINA-LAGOA · formato orgânico', y:0} },
-    '4': { nome:'Edifício integrado de uso misto',
-      pisos:[ {m:4.5, t:'RÉS-DO-CHÃO · receção, spa, restaurante'},
-              {m:3.2, t:'1.º PISO · quartos'},
-              {m:3.2, t:'2.º PISO · quartos'} ],
-      platibanda:1.0,
-      caves:[ 'CAVE −1 · garagem', 'CAVE −2 · serviços e técnicas' ],
-      topo:'EXPLANADA — permitida',
-      agua:{t:'PISCINA', y:0} },
-    '5': { nome:'Oásis de eventos',
-      pisos:[ {m:7.5, t:'PAVILHÃO · pé-direito duplo'},
-              {m:3.2, t:'1.º PISO · quartos'} ],
-      platibanda:0.9,
-      caves:[ 'CAVE −1 · apoio a eventos e técnicas' ],
-      topo:'EXPLANADA — permitida',
-      agua:{t:'PISCINA JUNTO AO RELVADO', y:0} }
-  };
-
-  const SOLO = 340, PXM = 15, CAVE = 56, LIMITE = SOLO - 12*PXM;
-  const el = (t,a) => { const n=document.createElementNS('http://www.w3.org/2000/svg',t);
-    for(const k in a) n.setAttribute(k, a[k]); return n; };
-  const txt = (x,y,s,cls,anchor) => { const n=el('text',{x:x,y:y,class:cls||'c-lbl'});
-    if(anchor) n.setAttribute('text-anchor',anchor); n.textContent=s; return n; };
-
-  function desenhar(id){
-    const m = CORTES[id]; if(!m) return;
-    while(svg.firstChild) svg.removeChild(svg.firstChild);
-    const X = 150, W = 380;
-
-    // limite legal dos 12 m, sempre no mesmo sítio — vê-se quem não o esgota
-    svg.appendChild(el('line',{x1:120,y1:LIMITE,x2:800,y2:LIMITE,
-      stroke:'#B08D3E','stroke-width':1,'stroke-dasharray':'6 5',opacity:0.7}));
-    svg.appendChild(txt(124, LIMITE-18, 'LIMITE DE FACHADA · 12 m','c-lbl c-gold'));
-
-    // terreno
-    svg.appendChild(el('line',{x1:20,y1:SOLO,x2:800,y2:SOLO,stroke:'#3F4A32','stroke-width':2}));
-    svg.appendChild(txt(24, SOLO+20, 'COTA DO TERRENO'));
-    svg.appendChild(el('rect',{x:X,y:SOLO,width:W,height:8,fill:'#2A3222'}));
-
-    // subsolo
-    m.caves.forEach(function(t,i){
-      const y = SOLO + 22 + i*70;
-      svg.appendChild(el('rect',{x:X,y:y,width:W,height:CAVE,fill:'#E4DBC6',
-        stroke:'#3F4A32','stroke-width':1,'stroke-dasharray':'5 4'}));
-      svg.appendChild(txt(X+W/2, y+34, t, 'c-lbl', 'middle'));
-    });
-    const fim = SOLO + 22 + m.caves.length*70;
-    svg.appendChild(txt(X+W/2, fim+26, 'SEM LIMITE DE PISOS ↓','c-lbl c-gold','middle'));
-    svg.appendChild(el('path',{d:'M'+(X+W/2)+','+(fim+32)+' L'+(X+W/2)+','+(fim+52),
-      stroke:'#B08D3E','stroke-width':1,'stroke-dasharray':'3 4'}));
-
-    // pisos acima do solo — cada um com o seu pé-direito, à escala
-    let y = SOLO, escuro = true, alturaTotal = 0;
-    m.pisos.forEach(function(p){
-      const h = p.m*PXM; y -= h; alturaTotal += p.m;
-      svg.appendChild(el('rect',{x:X,y:y,width:W,height:h,fill: escuro?'#3F4A32':'#46523A'}));
-      svg.appendChild(txt(X+W/2, y+h/2+5, p.t, 'c-lbl c-sand', 'middle'));
-      svg.appendChild(txt(X+W+12, y+h/2+5,
-        p.m.toFixed(1).replace('.',',')+' m', 'c-lbl'));
-      escuro = !escuro;
-    });
-
-    // platibanda — remata a fachada e conta para os 12 m
-    if(m.platibanda){
-      const h = m.platibanda*PXM; y -= h; alturaTotal += m.platibanda;
-      svg.appendChild(el('rect',{x:X,y:y,width:W,height:h,fill:'#2A3222'}));
-      svg.appendChild(txt(X+W+15, y+h-1, 'PLATIBANDA · '
-        + m.platibanda.toFixed(1).replace('.',',')+' m', 'c-lbl'));
-    }
-
-    // explanada
-    if(m.topo){
-      svg.appendChild(el('rect',{x:X,y:y-14,width:W,height:14,fill:'#B08D3E'}));
-      svg.appendChild(txt(X+W+15, y-3, m.topo, 'c-lbl c-gold'));
-    }
-
-    // cota da fachada deste modelo
-    const alt = alturaTotal.toFixed(1).replace('.',',');
-    svg.appendChild(el('line',{x1:110,y1:y,x2:110,y2:SOLO,stroke:'#1B2116','stroke-width':1}));
-    svg.appendChild(el('path',{d:'M106,'+(y+4)+' L110,'+(y-4)+' L114,'+(y+4),fill:'#1B2116'}));
-    svg.appendChild(el('path',{d:'M106,'+(SOLO-4)+' L110,'+(SOLO+4)+' L114,'+(SOLO-4),fill:'#1B2116'}));
-    svg.appendChild(txt(98, (y+SOLO)/2 - 14, 'FACHADA', 'c-lbl', 'end'));
-    svg.appendChild(txt(98, (y+SOLO)/2 + 3, alt+' m', 'c-lbl c-gold', 'end'));
-    const folga = 12 - alturaTotal;
-    svg.appendChild(txt(98, (y+SOLO)/2 + 19,
-      'sobram '+folga.toFixed(1).replace('.',',')+' m', 'c-lbl', 'end'));
-
-    // piscina, fora do índice
-    const py = SOLO - 24 + (m.agua.y || 0);
-    if(m.agua.y){  // plataforma sobreelevada
-      svg.appendChild(el('rect',{x:586,y:py+24,width:150,height:34,fill:'#E4DBC6',
-        stroke:'#3F4A32','stroke-width':1}));
-    }
-    svg.appendChild(el('rect',{x:586,y:py,width:150,height:24,rx:3,fill:'#7FB3D0'}));
-    svg.appendChild(txt(661, SOLO+38, m.agua.t, 'c-lbl', 'middle'));
-    svg.appendChild(txt(661, SOLO+55, 'FORA DO ÍNDICE', 'c-lbl c-gold', 'middle'));
-
-    document.getElementById('corteNome').textContent = m.nome;
-    document.getElementById('corteKAltura').textContent = alt + ' m';
-    document.getElementById('corteKPisos').textContent = m.pisos.length;
-    abas.querySelectorAll('.corte-aba').forEach(function(b){
-      const on = b.dataset.corte === id;
-      b.classList.toggle('on', on);
-      b.setAttribute('aria-selected', String(on));
-    });
-  }
-
-  abas.addEventListener('click', function(e){
-    const b = e.target.closest('.corte-aba');
-    if(b) desenhar(b.dataset.corte);
-  });
-  desenhar('1');
-})();
 
 </script>
 </body>
