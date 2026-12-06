@@ -210,37 +210,12 @@
   .status-row h3{ font-size:17px; font-weight:600; margin-bottom:6px; }
   .status-row p{ font-size:14px; line-height:1.6; opacity:0.72; max-width:60ch; }
 
-  /* COMPARE GRID */
-  .compare-grid{ display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--line); border:1px solid var(--line); }
-  .compare-card{ background:var(--sand); padding:36px 32px; }
-  .compare-card--proposed{ box-shadow:inset 3px 0 0 var(--gold); }
-  .compare-card h3{ font-size:20px; margin:12px 0 20px; }
-  .compare-list{ list-style:none; display:flex; flex-direction:column; }
-  .compare-list li{ display:flex; justify-content:space-between; gap:16px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
-  .compare-list li:last-child{ border-bottom:none; }
-  .compare-list li span:first-child{ opacity:0.62; }
-  .compare-list li span:last-child{ font-family:'IBM Plex Mono', monospace; color:var(--olive); text-align:right; }
-  .plot-note{ margin-top:24px; font-size:13px; color:var(--ink); opacity:0.65; line-height:1.6; max-width:70ch; }
-
   /* ROADMAP */
   .roadmap-list{ border-top:1px solid var(--line); }
   .roadmap-item{ display:flex; gap:28px; padding:28px 0; border-bottom:1px solid var(--line); }
   .roadmap-item .num{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--gold); opacity:0.9; min-width:32px; padding-top:2px; }
   .roadmap-item h3{ font-size:19px; margin-bottom:8px; font-weight:600; }
   .roadmap-item p{ font-size:14px; line-height:1.65; opacity:0.72; max-width:60ch; }
-
-  /* NÚMEROS QUE CONTAM */
-  .stat-strip{
-    margin-top:56px; display:grid; gap:0 44px;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    border-top:1px solid var(--line);
-  }
-  .stat{ padding:22px 0 18px; border-bottom:1px solid var(--line); }
-  .stat-n{
-    font-family:'IBM Plex Mono', monospace; font-size:clamp(26px,3vw,34px);
-    color:var(--olive); font-variant-numeric:tabular-nums; line-height:1.1;
-  }
-  .stat-k{ margin-top:6px; font-size:13px; opacity:0.6; line-height:1.4; }
 
   /* CORTE ESQUEMÁTICO */
   .corte-wrap{ display:grid; grid-template-columns:1.35fr 0.65fr; gap:60px; align-items:center; }
@@ -269,85 +244,6 @@
     .corte-wrap{ grid-template-columns:1fr; gap:36px; }
     .porque-grid{ grid-template-columns:1fr; }
   }
-
-  /* PISOS DO HOTEL — montagem explodida ligada ao scroll */
-  .pisos-track{ position:relative; }
-  .pisos-sticky{
-    position:sticky; top:0; height:100vh; height:100svh;
-    display:flex; flex-direction:column; align-items:center; justify-content:center;
-    gap:18px; overflow:hidden;
-  }
-  .pisos-stage{
-    position:relative; height:74vh; aspect-ratio:1696/2528;
-  }
-  .piso-layer{
-    position:absolute; inset:0; width:100%; height:100%;
-    object-fit:contain;
-    transition:transform 0.75s cubic-bezier(.5,0,.2,1), opacity 0.5s ease;
-    will-change:transform;
-  }
-  .pisos-stage.clickable{ cursor:pointer; }
-  .piso-layer.hot{ filter:drop-shadow(0 0 14px rgba(176,141,62,0.65)) brightness(1.05); }
-  .pisos-hint{
-    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
-    color:var(--olive); opacity:0.6;
-  }
-
-  /* PAINEL DE DETALHE DE UM PISO */
-  .piso-panel{
-    position:fixed; top:0; right:0; bottom:0; z-index:160;
-    width:min(460px,92vw); background:var(--olive-deep); color:var(--sand);
-    transform:translateX(100%); transition:transform 0.45s cubic-bezier(.6,0,.2,1);
-    display:flex; flex-direction:column; overflow-y:auto;
-    box-shadow:-20px 0 60px rgba(0,0,0,0.3);
-  }
-  .piso-panel.open{ transform:translateX(0); }
-  .piso-panel-top{
-    display:flex; justify-content:space-between; align-items:center; gap:16px;
-    padding:26px 30px; border-bottom:1px solid rgba(239,232,216,0.14);
-  }
-  .piso-panel-top .eyebrow{ color:var(--gold-soft); opacity:1; }
-  .piso-close{
-    background:none; border:1px solid rgba(239,232,216,0.3); border-radius:50%;
-    width:34px; height:34px; color:var(--sand); font-size:16px; cursor:pointer; flex:none;
-    transition:background 0.2s, border-color 0.2s;
-  }
-  .piso-close:hover{ background:rgba(239,232,216,0.1); border-color:var(--gold-soft); }
-  .piso-panel-body{ padding:32px 30px 60px; display:flex; flex-direction:column; gap:22px; }
-  .piso-panel-body h3{ font-size:28px; }
-  .piso-panel-body h3 em{ font-style:italic; color:var(--gold-soft); font-weight:500; }
-  .piso-panel-body > p{ font-size:14.5px; line-height:1.75; opacity:0.72; }
-  .piso-zonas{ list-style:none; display:flex; flex-direction:column; border-top:1px solid rgba(239,232,216,0.14); }
-  .piso-zonas li{
-    padding:14px 0; border-bottom:1px solid rgba(239,232,216,0.1);
-    font-size:14px; line-height:1.6; opacity:0.8; padding-left:16px; position:relative;
-  }
-  .piso-zonas li::before{
-    content:''; position:absolute; left:0; top:1.5em;
-    width:7px; height:1px; background:var(--gold-soft); opacity:0.85;
-  }
-  .piso-fotos{
-    border:1px dashed rgba(239,232,216,0.28); border-radius:6px;
-    padding:26px 20px; text-align:center;
-    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.08em;
-    opacity:0.5; line-height:1.7;
-  }
-  .piso-overlay{
-    position:fixed; inset:0; z-index:155; background:rgba(14,23,32,0.55);
-    opacity:0; pointer-events:none; transition:opacity 0.35s;
-  }
-  .piso-overlay.open{ opacity:1; pointer-events:auto; }
-
-  .pisos-legend{
-    display:flex; flex-direction:column; align-items:center; gap:12px;
-    text-align:center;
-  }
-  .pisos-label{
-    font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:0.12em;
-    color:var(--ink); opacity:0.75; min-height:1.2em;
-  }
-  .pisos-label b{ color:var(--gold); font-weight:500; }
-  @media (max-width:820px){ .pisos-stage{ height:58vh; } }
 
   /* SCROLL-LOCKED HERO */
   /* O trilho dá a altura de scroll; o hero fica colado (sticky) dentro dele. */
@@ -383,6 +279,36 @@
   .hero-panel h1 em{ font-style:italic; color:var(--gold-soft); font-weight:500; }
   .hero-panel .hero-sub-text{ margin-top:20px; color:rgba(239,232,216,0.7); font-size:clamp(14px,1.6vw,17px); max-width:44ch; line-height:1.6; }
 
+  /* A maquete é o painel 1 do hero. O iframe cobre o palco: o avanço sai de dentro dela. */
+  .hero-panel.hero-maquete{
+    padding:0; display:block; transform:none; visibility:hidden;
+    transition:opacity 0.7s ease, visibility 0s linear 0.7s;
+  }
+  .hero-panel.hero-maquete.active{ visibility:visible; transition:opacity 0.7s ease, visibility 0s; }
+  .hero-maquete-frame{ position:absolute; inset:0; width:100%; height:100%; border:0; background:#0E1720; }
+  .hero-maquete-nuvens{
+    position:absolute; inset:-6%; z-index:3; pointer-events:none; opacity:0;
+    transition:opacity 1.3s ease;
+    background:
+      radial-gradient(ellipse 55% 38% at 22% 34%, rgba(255,255,255,0.96) 0%, rgba(255,255,255,0) 72%),
+      radial-gradient(ellipse 48% 34% at 78% 58%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0) 70%),
+      radial-gradient(ellipse 90% 46% at 50% 102%, rgba(226,235,242,1) 0%, rgba(226,235,242,0) 72%),
+      linear-gradient(180deg,#A9C2D6 0%,#D5E2EC 52%,#EEF3F7 100%);
+    animation:nuvensDeriva 16s ease-in-out infinite alternate;
+  }
+  .hero-maquete-nuvens.visivel{ opacity:1; }
+  .hero-maquete-nuvens::after{
+    content:'A DESCER DAS NUVENS ATÉ AO TERRENO';
+    position:absolute; left:0; right:0; bottom:14%; text-align:center;
+    font-family:'IBM Plex Mono', monospace; font-size:11px; letter-spacing:0.14em;
+    color:var(--olive); opacity:0.7;
+  }
+  @keyframes nuvensDeriva{
+    from{ transform:translate3d(-2%,0,0) scale(1.02); }
+    to{ transform:translate3d(2%,-1.5%,0) scale(1.04); }
+  }
+  .hero-maquete-fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:2; }
+
   .scroll-progress{ position:absolute; bottom:0; left:0; z-index:10; height:3px; background:var(--gold-soft); width:0%; transition:width 0.15s ease; }
 
   .scroll-cue{
@@ -409,21 +335,6 @@
   .section-head .eyebrow{ margin-bottom:14px; }
   .section-head h2{ font-size:clamp(32px,4vw,46px); }
   .section-head p{ margin-top:18px; font-size:16px; line-height:1.65; color:var(--ink); opacity:0.72; max-width:52ch; }
-
-  /* PLOT / AREA BREAKDOWN */
-  .plot-wrap{
-    display:grid; grid-template-columns:1.1fr 0.9fr; gap:72px; align-items:center;
-  }
-  .plot-map{ width:100%; height:auto; }
-  .plot-legend{ display:flex; flex-direction:column; gap:0; border-top:1px solid var(--line); }
-  .plot-row{
-    display:flex; justify-content:space-between; align-items:baseline;
-    padding:22px 0; border-bottom:1px solid var(--line);
-  }
-  .plot-row .name{ display:flex; align-items:center; gap:12px; font-size:15px; }
-  .plot-row .swatch{ width:11px; height:11px; border-radius:3px; display:inline-block; }
-  .plot-row .pct{ font-family:'IBM Plex Mono', monospace; font-size:26px; color:var(--olive); font-variant-numeric:tabular-nums; }
-  .plot-row .m2{ font-family:'IBM Plex Mono', monospace; font-size:12px; opacity:0.55; margin-left:10px;}
 
   /* MODELOS */
   .modelos-section{ background:var(--olive-deep); color:var(--sand); }
@@ -480,9 +391,7 @@
   .reveal.visible{ opacity:1; transform:translateY(0); }
 
   @media (max-width:820px){
-    .plot-wrap{ grid-template-columns:1fr; gap:40px; }
     .concept-grid{ grid-template-columns:1fr; }
-    .compare-grid{ grid-template-columns:1fr; }
     .status-row{ flex-direction:column; gap:12px; }
     .roadmap-item{ flex-direction:column; gap:8px; }
   }
@@ -494,6 +403,8 @@
     .scroll-hero{ position:relative; height:auto; padding:12vh 0; }
     .hero-panels{ position:relative; inset:auto; flex-direction:column; gap:10vh; }
     .hero-panel{ position:relative; inset:auto; opacity:1!important; transform:none!important; padding:0 8vw; }
+    .hero-panel.hero-maquete{ position:relative; inset:auto; width:100%; height:100vh; padding:0; visibility:visible; opacity:1!important; transform:none!important; }
+    .hero-maquete-frame{ position:relative; height:100vh; }
     .cloud{ animation:none; }
     .scroll-progress, .scroll-cue{ display:none; }
     .reveal{ opacity:1; transform:none; }
@@ -512,13 +423,11 @@
   <div class="eyebrow">Navegar</div>
   <h3>O Terreno</h3>
   <a class="model-row" href="#estado"><span class="name"><span class="model-i">01</span>Estado do processo</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#pisos"><span class="name"><span class="model-i">02</span>O hotel piso a piso</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#corte"><span class="name"><span class="model-i">03</span>O edifício em corte</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#plot"><span class="name"><span class="model-i">04</span>O que se pode construir</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#modelos"><span class="name"><span class="model-i">05</span>5 estudos volumétricos</span><span class="tag">VER</span></a>
-  <a class="model-row" href="#porque-agora"><span class="name"><span class="model-i">06</span>Porquê agora e o roteiro</span><span class="tag">VER</span></a>
+  <a class="model-row" href="#corte"><span class="name"><span class="model-i">02</span>O edifício em corte</span><span class="tag">VER</span></a>
+  <a class="model-row" href="#modelos"><span class="name"><span class="model-i">03</span>5 estudos volumétricos</span><span class="tag">VER</span></a>
+  <a class="model-row" href="#porque-agora"><span class="name"><span class="model-i">04</span>Porquê agora e o roteiro</span><span class="tag">VER</span></a>
   <button class="model-row model-row--toggle" id="modelosToggle" aria-expanded="false" aria-controls="modelosSubmenu">
-    <span class="name"><span class="model-i">07</span>Modelos</span><span class="chev">›</span>
+    <span class="name"><span class="model-i">05</span>Modelos</span><span class="chev">›</span>
   </button>
   <div class="submenu" id="modelosSubmenu">
     <a href="#" data-modelo="1"><span><span class="sub-i">01</span>Modelo 1</span><span class="tag">ABRIR</span></a>
@@ -541,7 +450,7 @@
     <div class="modelo-3d" id="modelo3d" hidden>
       <iframe id="modelo3dFrame" title="Maquete 3D do terreno" loading="lazy"></iframe>
       <div class="modelo-3d-bar">
-        <span class="modelo-3d-hint">ARRASTA PARA RODAR · 1 A 7 PARA AS VISTAS · N PARA A NOITE</span>
+        <span class="modelo-3d-hint">ARRASTA PARA RODAR · 1 A 8 PARA AS VISTAS · N PARA A NOITE</span>
         <span class="modelo-3d-acoes">
           <a class="modelo-3d-explorar" href="maquete.html">Abrir em ecrã inteiro ›</a>
         </span>
@@ -571,6 +480,11 @@
     <div class="hero-panel active" data-panel="0">
       <div class="step-num">O TERRENO · MONTEMOR-O-NOVO</div>
       <h1>Um terreno.<br><em>Um hotel</em> por construir.</h1>
+    </div>
+    <div class="hero-panel hero-maquete" data-panel="maquete">
+      <iframe id="heroMaqueteFrame" class="hero-maquete-frame" title="Maquete 3D do terreno e da envolvente"></iframe>
+      <div class="hero-maquete-nuvens" id="heroMaqueteNuvens" aria-hidden="true"></div>
+      <img class="hero-maquete-fallback" id="heroMaqueteFallback" data-src="images/modelos/modelo1.png" alt="Implantação de referência do hotel no terreno" hidden>
     </div>
     <div class="hero-panel" data-panel="1">
       <div class="step-num">DIMENSÃO</div>
@@ -643,29 +557,6 @@
   </div>
 </section>
 
-<section id="pisos" class="reveal">
-  <div class="section-head">
-    <div class="eyebrow">O hotel por dentro</div>
-    <h2>Abrir o edifício, camada a camada</h2>
-    <p>Começa pelo edifício completo e roda a roda do rato para o abrir camada a camada, de cima para baixo — da cobertura fotovoltaica até ao estacionamento em cave. Clica num piso para ver o que tem lá dentro.</p>
-  </div>
-  <div class="pisos-track" id="pisosTrack">
-    <div class="pisos-sticky">
-      <div class="pisos-stage" id="pisosStage">
-        <!-- ordem de pintura: a cave fica atrás, o piso de cima à frente -->
-        <img class="piso-layer" data-piso="cave" src="images/pisos/cave.webp" alt="Cave — estacionamento">
-        <img class="piso-layer" data-piso="rc" src="images/pisos/rc.webp" alt="Rés-do-chão — receção e restaurante">
-        <img class="piso-layer" data-piso="piso1" src="images/pisos/piso1.webp" alt="Primeiro piso — quartos">
-        <img class="piso-layer" data-piso="piso2" src="images/pisos/piso2.webp" alt="Segundo piso e cobertura com painéis solares">
-      </div>
-      <div class="pisos-legend">
-        <div class="pisos-label" id="pisosLabel">O hotel · <b>montado</b></div>
-        <p class="pisos-hint" id="pisosHint">CLICA NUM PISO PARA VER O QUE TEM LÁ DENTRO</p>
-        <p class="nota-render">Render ilustrativo, para estudo volumétrico — não constitui projeto de arquitetura aprovado.</p>
-      </div>
-    </div>
-  </div>
-</section>
 
 <section id="corte" class="reveal">
   <div class="section-head">
@@ -698,61 +589,6 @@
   <p class="nota-render">O envelope — 3 pisos, 12 m de fachada, subsolo livre — é o do regulamento em vigor e está confirmado. Os pé-direitos de cada piso e a distribuição de programa são uma proposta minha — pé-direito maior onde há programa público, 3,2 m nos pisos de quartos — e estão por confirmar com o arquiteto. Nenhum dos cinco esgota os 12 m; o Modelo 3 fica-se pelos dois pisos.</p>
 </section>
 
-<section id="plot" class="reveal">
-  <div class="section-head">
-    <div class="eyebrow">O que se pode construir</div>
-    <h2>Quanto do terreno é edifício</h2>
-    <p>O índice em vigor permite 40% de implantação. Está pedido o alargamento até 60% com tipologia mista — hotel mais casas de apoio. O primeiro está confirmado; o segundo, em avaliação.</p>
-  </div>
-<div class="plot-wrap">
-    <svg class="plot-map" viewBox="0 0 400 400">
-      <rect x="4" y="4" width="392" height="392" fill="none" stroke="#3F4A32" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.5"/>
-      <rect x="4" y="4" width="392" height="392" fill="#E4DBC6"/>
-      <rect x="24" y="24" width="352" height="150" fill="#3F4A32"/>
-      <text x="34" y="160" font-family="IBM Plex Mono, monospace" font-size="12" fill="#EFE8D8">IMPLANTAÇÃO HOTEL · 40%</text>
-      <text x="34" y="220" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2116" opacity="0.6">ÁREA LIVRE · 60%</text>
-      <text x="34" y="238" font-family="IBM Plex Mono, monospace" font-size="11" fill="#1B2116" opacity="0.6">logradouro · acessos</text>
-    </svg>
-    <div class="plot-legend">
-      <div class="plot-row">
-        <div class="name"><span class="swatch" style="background:#3F4A32;"></span>Implantação · Hotel</div>
-        <div><span class="pct">40%</span><span class="m2">7.000 m²</span></div>
-      </div>
-      <div class="plot-row">
-        <div class="name"><span class="swatch" style="background:#E4DBC6; border:1px solid #1B2116;"></span>Área livre / logradouro</div>
-        <div><span class="pct">60%</span><span class="m2">10.500 m²</span></div>
-      </div>
-    </div>
-  </div>
-<div class="compare-grid">
-    <div class="compare-card">
-      <div class="eyebrow">Atual</div>
-      <h3>Hotel · índice 40%</h3>
-      <ul class="compare-list">
-        <li><span>Índice de construção</span><span>40%</span></li>
-        <li><span>Implantação</span><span>7.000 m²</span></li>
-        <li><span>Tipologia</span><span>Hotel</span></li>
-      </ul>
-    </div>
-    <div class="compare-card compare-card--proposed">
-      <div class="eyebrow">Proposto · em avaliação</div>
-      <h3>Hotel + casas · índice até 60%</h3>
-      <ul class="compare-list">
-        <li><span>Índice de construção</span><span>até 60%</span></li>
-        <li><span>Implantação</span><span>até 10.500 m²</span></li>
-        <li><span>Tipologia</span><span>Mista — ex. 30% hotel + 30% casas</span></li>
-      </ul>
-    </div>
-  </div>
-<div class="stat-strip">
-    <div class="stat"><div class="stat-n" data-to="17500" data-sep="1">0</div><div class="stat-k">m² de terreno</div></div>
-    <div class="stat"><div class="stat-n" data-to="7000" data-sep="1">0</div><div class="stat-k">m² de implantação</div></div>
-    <div class="stat"><div class="stat-n" data-to="21000" data-sep="1">0</div><div class="stat-k">m² de área bruta</div></div>
-    <div class="stat"><div class="stat-n" data-to="3">0</div><div class="stat-k">pisos acima do solo</div></div>
-    <div class="stat"><div class="stat-n" data-to="12" data-suf=" m">0</div><div class="stat-k">de fachada, no máximo</div></div>
-  </div>
-  <p class="plot-note">Com 3 pisos, os 40% dão 21.000 m² de área bruta. Fachada até 12 m · explanada no topo · subsolo sem limite de pisos · piscinas fora da contagem.</p>
-</section>
 
 <section id="modelos" class="modelos-section reveal">
   <div class="section-head">
@@ -858,19 +694,6 @@
   </div>
 </section>
 
-<div class="piso-overlay" id="pisoOverlay"></div>
-<aside class="piso-panel" id="pisoPanel" aria-hidden="true">
-  <div class="piso-panel-top">
-    <span class="eyebrow" id="pisoPanelTag">Cave</span>
-    <button class="piso-close" id="pisoClose" aria-label="Fechar">×</button>
-  </div>
-  <div class="piso-panel-body">
-    <h3 id="pisoPanelTitle">Cave</h3>
-    <p id="pisoPanelIntro"></p>
-    <ul class="piso-zonas" id="pisoPanelZonas"></ul>
-    <div class="piso-fotos">FOTOS DE REFERÊNCIA<br>A ACRESCENTAR</div>
-  </div>
-</aside>
 
 <footer>
   <h2>Do terreno vazio<br>ao <em>primeiro hóspede</em>.</h2>
@@ -1030,18 +853,22 @@
   const SWIPE_MIN = 30;   // px mínimos para contar como swipe no touch
   let stop = 0;           // painel atual (0..N-1)
   let cooling = false;
+  let ultimo = -1;        // painel anterior, para quem ouve a mudança saber de onde vem
 
   function vhPx(){ return heroEl.offsetHeight; }
   function trackHeight(){ return N * vhPx(); }
   function setTrackHeight(){ track.style.height = trackHeight() + 'px'; }
 
   function setPanel(idx){
+    const anterior = ultimo;
+    ultimo = idx;
     panels.forEach((el,i)=>{
       el.classList.toggle('active', i===idx);
       el.classList.toggle('done', i<idx);
     });
     progressBar.style.width = (idx/(N-1)*100)+'%';
     scrollCue.style.opacity = idx>0 ? '0' : '0.5';
+    if(anterior !== idx) document.dispatchEvent(new CustomEvent('hero-painel', { detail:{ idx, anterior } }));
   }
 
   function cool(){ cooling = true; setTimeout(()=>{ cooling=false; }, COOLDOWN); }
@@ -1118,211 +945,106 @@
   }, { passive:true });
 
   window.addEventListener('resize', ()=>{ setTrackHeight(); setPanel(stop); });
-})();
 
-/* ---------------- PISOS DO HOTEL (montagem por passos) ---------------- */
-(function(){
-  const track = document.getElementById('pisosTrack');
-  if(!track) return;
-  const stage = document.getElementById('pisosStage');
-  const layers = Array.from(document.querySelectorAll('.piso-layer'));
-  const label = document.getElementById('pisosLabel');
-
-  // Deslocamento de cada piso, em fração da altura da imagem, entre a posição
-  // explodida (0) e a montada. Positivo desce, negativo sobe — os de cima
-  // descem, os de baixo sobem, e o edifício converge para o centro.
-  const DY = [-0.2136, -0.0712, 0.0712, 0.2136];   // base → topo (ordem do DOM)
-  const LABELS = [
-    'O hotel · <b>montado</b>',
-    'Segundo piso · <b>quartos e cobertura solar</b>',
-    'Primeiro piso · <b>quartos</b>',
-    'Rés-do-chão · <b>receção e restaurante</b>',
-    'Cave · <b>estacionamento</b>'
-  ];
-  const STEPS = LABELS.length;          // 0 = explodido … 4 = montado
-  const COOLDOWN = 620;
-  const SWIPE_MIN = 30;
-
-  let step = 0, cooling = false;
-
-  function stepHeight(){ return window.innerHeight; }
-  function trackTop(){ return track.getBoundingClientRect().top + window.scrollY; }
-  function trackHeight(){ return STEPS * stepHeight(); }
-
-  function render(){
-    // arranca montado; cada passo solta mais um piso, de cima para baixo
-    layers.forEach((el,i)=>{
-      const solto = i >= layers.length - step;
-      el.style.transform = solto ? 'translateY(0)' : `translateY(${DY[i]*100}%)`;
-    });
-    label.innerHTML = LABELS[step];
-  }
-
-  function cool(){ cooling = true; setTimeout(()=>{ cooling = false; }, COOLDOWN); }
-
-  function goTo(s){
-    step = Math.min(Math.max(s,0), STEPS-1);
-    render();
-    window.scrollTo({ top: trackTop() + step*stepHeight(), behavior:'smooth' });
-  }
-  function release(){ window.scrollTo({ top: trackTop() + trackHeight(), behavior:'smooth' }); }
-
-  function inZone(){
-    const y = window.scrollY, t = trackTop();
-    return y >= t - 4 && y < t + trackHeight() - 4;
-  }
-
-  track.style.height = trackHeight() + 'px';
-  render();
-
-  window.addEventListener('wheel', (e)=>{
-    if(!inZone()) return;
-    e.preventDefault();
-    if(cooling) return;
-    cool();
-    if(e.deltaY > 0){
-      if(step === STEPS-1) release(); else goTo(step+1);
-    } else if(e.deltaY < 0){
-      if(step === 0){
-        window.scrollTo({ top: trackTop() - stepHeight()*0.6, behavior:'smooth' });
-      } else goTo(step-1);
-    }
-  }, { passive:false });
-
-  let touchY = null;
-  window.addEventListener('touchstart', (e)=>{ touchY = e.touches[0].clientY; }, { passive:true });
-  window.addEventListener('touchmove', (e)=>{ if(inZone()) e.preventDefault(); }, { passive:false });
-  window.addEventListener('touchend', (e)=>{
-    if(touchY===null || !inZone()){ touchY=null; return; }
-    const delta = touchY - e.changedTouches[0].clientY;
-    touchY = null;
-    if(Math.abs(delta) < SWIPE_MIN || cooling) return;
-    cool();
-    if(delta > 0){ if(step === STEPS-1) release(); else goTo(step+1); }
-    else goTo(step-1);
-  }, { passive:true });
-
-  window.addEventListener('resize', ()=>{ track.style.height = trackHeight()+'px'; render(); });
-
-  /* ---- pisos clicáveis: deteção pelo canal alpha ---- */
-  const PISOS = [
-    { tag:'Cave', titulo:'Cave · <em>estacionamento</em>',
-      intro:'O subsolo não conta para o índice de construção, por isso pode ter os pisos que forem precisos. É onde vive tudo o que o hotel precisa mas não quer à vista.',
-      zonas:['Estacionamento coberto para hóspedes e pessoal','Áreas técnicas, cozinhas de apoio e arrumos','Acesso direto ao rés-do-chão por elevador e escadas','Sem limite de pisos em profundidade'] },
-    { tag:'Rés-do-chão', titulo:'Rés-do-chão · <em>receção e restaurante</em>',
-      intro:'O piso de entrada, onde o hotel se abre ao terreno. É aqui que ficam as funções públicas — as que também servem quem não está hospedado.',
-      zonas:['Receção, lounge e áreas de bem-estar','Restaurante de eventos com terraço e salão de festas','Três salas de reunião flexíveis','Ligação direta à piscina e ao relvado de eventos'] },
-    { tag:'Primeiro piso', titulo:'Primeiro piso · <em>quartos</em>',
-      intro:'O primeiro dos dois pisos de alojamento, com os quartos alinhados ao longo do edifício e varanda contínua virada para o interior do lote.',
-      zonas:['Quartos com varanda sobre a piscina e o pomar','Corredor central de distribuição','Zonas de apoio e roupeiros por piso'] },
-    { tag:'Segundo piso', titulo:'Segundo piso · <em>quartos e cobertura</em>',
-      intro:'O piso mais alto, dentro dos 12 m de fachada permitidos. Por cima, a cobertura acumula duas funções: explanada e produção de energia.',
-      zonas:['Segundo nível de quartos com varanda','Explanada no topo do edifício — permitida pelo regulamento','Cobertura com painéis fotovoltaicos','Fachada até 12 m, o limite atual'] }
-  ];
-
-  const panel   = document.getElementById('pisoPanel');
-  const overlay = document.getElementById('pisoOverlay');
-  const pTag    = document.getElementById('pisoPanelTag');
-  const pTitle  = document.getElementById('pisoPanelTitle');
-  const pIntro  = document.getElementById('pisoPanelIntro');
-  const pZonas  = document.getElementById('pisoPanelZonas');
-
-  function openPiso(i){
-    const d = PISOS[i];
-    pTag.textContent = d.tag;
-    pTitle.innerHTML = d.titulo;
-    pIntro.textContent = d.intro;
-    pZonas.innerHTML = d.zonas.map(z=>`<li>${z}</li>`).join('');
-    panel.classList.add('open'); overlay.classList.add('open');
-    panel.setAttribute('aria-hidden','false');
-  }
-  function closePiso(){
-    panel.classList.remove('open'); overlay.classList.remove('open');
-    panel.setAttribute('aria-hidden','true');
-  }
-  document.getElementById('pisoClose').addEventListener('click', closePiso);
-  overlay.addEventListener('click', closePiso);
-  document.addEventListener('keydown', e=>{
-    if(e.key==='Escape' && panel.classList.contains('open')) closePiso();
-  });
-
-  // mapas de alpha em baixa resolução, um por camada
-  const AW = 212, AH = 316;
-  const alphaMaps = new Array(layers.length).fill(null);
-  layers.forEach((img,i)=>{
-    const build = ()=>{
-      try{
-        const c = document.createElement('canvas');
-        c.width = AW; c.height = AH;
-        const ctx = c.getContext('2d', { willReadFrequently:true });
-        ctx.drawImage(img, 0, 0, AW, AH);
-        alphaMaps[i] = ctx.getImageData(0,0,AW,AH).data;
-        stage.classList.add('clickable');
-      }catch(err){ /* imagem de outra origem: fica sem deteção */ }
-    };
-    if(img.complete && img.naturalWidth) build();
-    else img.addEventListener('load', build, { once:true });
-  });
-
-  // qual o piso sob o ponto (x,y) relativo ao palco — de cima para baixo
-  function pisoAt(x, y){
-    const r = stage.getBoundingClientRect();
-    for(let i=layers.length-1; i>=0; i--){
-      const map = alphaMaps[i];
-      if(!map) continue;
-      const dy = (i < layers.length - step ? DY[i] : 0) * r.height;
-      const u = x / r.width;
-      const v = (y - dy) / r.height;
-      if(u<0||u>=1||v<0||v>=1) continue;
-      const px = Math.min(AW-1, Math.floor(u*AW));
-      const py = Math.min(AH-1, Math.floor(v*AH));
-      if(map[(py*AW+px)*4 + 3] > 40) return i;
-    }
-    return -1;
-  }
-
-  stage.addEventListener('mousemove', (e)=>{
-    const r = stage.getBoundingClientRect();
-    const i = pisoAt(e.clientX-r.left, e.clientY-r.top);
-    layers.forEach((el,k)=> el.classList.toggle('hot', k===i));
-    stage.style.cursor = i>=0 ? 'pointer' : 'default';
-  });
-  stage.addEventListener('mouseleave', ()=> layers.forEach(el=>el.classList.remove('hot')));
-  stage.addEventListener('click', (e)=>{
-    const r = stage.getBoundingClientRect();
-    const i = pisoAt(e.clientX-r.left, e.clientY-r.top);
-    if(i>=0) openPiso(i);
+  // a maquete pede avançar ou recuar a partir de dentro do iframe
+  document.addEventListener('hero-navegar', (e)=>{
+    if(e.detail.delta > 0){ if(stop === N-1) release(); else goTo(stop+1); }
+    else if(stop > 0){ goTo(stop-1); }
   });
 })();
 
-/* ---------------- NÚMEROS QUE CONTAM ---------------- */
+/* ---------------- MAQUETE 3D NO HERO ----------------
+   O painel 1 do hero é a maquete, logo a seguir ao slide das nuvens. Vem-se
+   das nuvens: a câmara atravessa-as e desce até ao terreno (modo embed do
+   maquete.html). O iframe só é criado quando se avança do primeiro slide, por
+   isso nada de WebGL ao abrir a página. Hero e cena falam por mensagens. */
 (function(){
-  const nums = document.querySelectorAll('.stat-n');
-  if(!nums.length) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const painel = document.querySelector('.hero-maquete');
+  const frame = document.getElementById('heroMaqueteFrame');
+  const nuvens = document.getElementById('heroMaqueteNuvens');
+  const fallback = document.getElementById('heroMaqueteFallback');
+  if(!painel || !frame) return;
 
-  function fmt(v, sep, suf){
-    let s = String(Math.round(v));
-    if(sep) s = s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');   // 17.500, como no resto do site
-    return s + (suf || '');
+  const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const IDX = Array.from(document.querySelectorAll('.hero-panel')).indexOf(painel);
+  const LIMITE_MS = 60000;            // sem arranque a tempo, fica só o render
+  let carregada = false, pronta = false, ativo = false, aguarda = false, timer = null;
+
+  function enviar(tipo){
+    if(frame.contentWindow) frame.contentWindow.postMessage({ tipo: tipo }, '*');
   }
-  function run(el){
-    const to  = parseFloat(el.dataset.to);
-    const sep = el.dataset.sep === '1';
-    const suf = el.dataset.suf || '';
-    if(reduce){ el.textContent = fmt(to, sep, suf); return; }
-    const dur = 1100, t0 = performance.now();
-    (function tick(now){
-      const p = Math.min((now - t0)/dur, 1);
-      const eased = 1 - Math.pow(1-p, 3);
-      el.textContent = fmt(to*eased, sep, suf);
-      if(p < 1) requestAnimationFrame(tick);
-    })(t0);
+  function carregar(){
+    if(carregada) return;
+    carregada = true;
+    frame.src = 'maquete.html?embed=1';
+    timer = setTimeout(mostrarRender, LIMITE_MS);
   }
-  const obs = new IntersectionObserver((entries)=>{
-    entries.forEach(e=>{ if(e.isIntersecting){ run(e.target); obs.unobserve(e.target); } });
-  }, { threshold:0.5 });
-  nums.forEach(el=> obs.observe(el));
+  function mostrarRender(){
+    clearTimeout(timer);
+    nuvens.classList.remove('visivel');
+    fallback.src = fallback.dataset.src;
+    fallback.hidden = false;
+  }
+
+  // sem movimento reduzido não há passos do hero, por isso a cena carrega-se
+  // quando metade do painel está no ecrã (nunca antes)
+  if(reduzido){
+    if('IntersectionObserver' in window){
+      const observador = new IntersectionObserver((entradas)=>{
+        if(entradas.some(en => en.isIntersecting)){ observador.disconnect(); carregar(); }
+      }, { threshold: 0.5 });
+      observador.observe(painel);
+    } else {
+      carregar();
+    }
+  }
+
+  document.addEventListener('hero-painel', (e)=>{
+    const { idx, anterior } = e.detail;
+    if(idx !== IDX){
+      if(ativo){ ativo = false; aguarda = false; enviar('maquete-pausar'); }
+      return;
+    }
+    ativo = true;
+    const vemDasNuvens = !reduzido && (anterior <= 0 || !carregada);
+    if(vemDasNuvens){
+      fallback.hidden = true;
+      nuvens.classList.add('visivel');
+      aguarda = true;
+      carregar();
+      if(pronta){ aguarda = false; enviar('maquete-iniciar'); }
+    } else if(carregada){
+      enviar('maquete-retomar');
+    }
+  });
+
+  window.addEventListener('message', (e)=>{
+    if(e.source !== frame.contentWindow || !e.data || typeof e.data.tipo !== 'string') return;
+    switch(e.data.tipo){
+      case 'maquete-pronta':
+        pronta = true;
+        if(aguarda && ativo){ aguarda = false; enviar('maquete-iniciar'); }
+        break;
+      case 'maquete-em-curso':
+        clearTimeout(timer);
+        nuvens.classList.remove('visivel');
+        break;
+      case 'maquete-avancar':
+        if(reduzido){ if(painel.nextElementSibling) painel.nextElementSibling.scrollIntoView({ behavior:'smooth' }); }
+        else document.dispatchEvent(new CustomEvent('hero-navegar', { detail:{ delta: 1 } }));
+        break;
+      case 'maquete-anterior':
+        if(reduzido){ if(painel.previousElementSibling) painel.previousElementSibling.scrollIntoView({ behavior:'smooth' }); }
+        else document.dispatchEvent(new CustomEvent('hero-navegar', { detail:{ delta: -1 } }));
+        break;
+      case 'maquete-erro':
+        mostrarRender();
+        break;
+    }
+  });
+
+  // se a página abrir já com este painel ativo, a mudança já passou: tratá-la agora
+  if(painel.classList.contains('active')) document.dispatchEvent(new CustomEvent('hero-painel', { detail:{ idx: IDX, anterior: -1 } }));
 })();
 
 /* ---------------- REVEAL ON SCROLL ---------------- */

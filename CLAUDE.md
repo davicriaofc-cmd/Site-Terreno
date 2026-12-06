@@ -11,11 +11,12 @@ projeto e o processo urbanístico à medida que avança.
   atualiza-se sozinho a cada push — não abrir PRs novos. Os
   `claude/site-assistance-pk5n2b` / PR #6 e `claude/mano-slfa79` / PR #2 são
   histórico.
-- Ficheiros: `index.html` (o site), `precos.html` (as contas), `maquete.html`
-  (a cena 3D — é o Modelo 1), `js/implantacao.js` (lote e volumes),
-  `js/envolvente.js` (o que existe à volta), `images/envolvente/solo.webp`
-  (a fotografia aérea classificada) e `vendor/three.min.js`. Sem framework,
-  sem npm — editar diretamente os ficheiros.
+- Ficheiros: `index.html` (o site), `precos.html` (as contas, sem entrada no
+  menu), `maquete.html` (a cena 3D — é o Modelo 1 e o painel da maquete no
+  hero), `js/implantacao.js` (lote e volumes), `js/envolvente.js` (o que existe
+  à volta, já sem fotografia), `images/modelos/modelo1.png` (implantação de
+  referência) e `vendor/three.min.js`. Sem framework, sem npm — editar
+  diretamente os ficheiros.
 
 ## Dados reais do projeto (não inventar/alterar sem confirmação do utilizador)
 
@@ -65,7 +66,7 @@ projeto e o processo urbanístico à medida que avança.
   do Território.
 - **Postes (MT elétrica + madeira telecomunicações):** remoção a cargo do
   proprietário, pedida assim que houver projeto aprovado.
-- **Roteiro (secção "Próximos passos" do site):** 1) pedido de aumento de
+- **Roteiro (secção `#porque-agora`, "Porquê agora e o roteiro"):** 1) pedido de aumento de
   índice, 2) pedido de tipologia mista, 3) topografia + desenhos conceituais
   com arquiteto (em paralelo), 4) aprovação prioritária (apoio já manifestado
   por Urbanismo + Turismo).
@@ -76,8 +77,8 @@ tipologia mista). Não apresentar o cenário pendente como decidido.
 
 ## Georreferenciação: tudo assenta na fotografia aérea
 
-A cena 3D não é mais uma paisagem inventada. Está toda sobre a fotografia
-aérea do Google Earth que o utilizador forneceu (16/10/2025, câmara a
+A cena 3D não é uma paisagem inventada: a geometria sai da fotografia aérea
+do Google Earth que o utilizador forneceu (16/10/2025, câmara a
 38°38'33.14"N 8°12'00.46"W), à mesma escala e na mesma origem.
 
 **Como se chegou lá** (o guião está no histórico desta sessão; se for preciso
@@ -158,17 +159,20 @@ e estádio.
 `maquete.html` a ecrã inteiro, aberto **dentro da vista do Modelo 1, num
 iframe**, e daí pelo botão "Abrir em ecrã inteiro". Houve uma entrada de menu
 `07 · Maquete 3D navegável` a apontar para a mesma cena: o utilizador mandou
-apagá-la, por ser rota a dobrar, e a seguir mandou a entrada dos Modelos
-ocupar o 07 que vagou. **O menu é 01 a 07, e os Modelos são o 07.** Em
-conversas anteriores a esta mudança os Modelos eram a "aba 10" — se o
-utilizador lhe chamar isso, é desta que fala. Havia aqui uma segunda maquete
+apagá-la, por ser rota a dobrar. Os Modelos já foram o `07` e, em conversas
+antigas, a "aba 10" — se o utilizador lhe chamar isso, é desta que fala.
+**Menu atual: 01 Estado do processo, 02 O edifício em corte, 03 5 estudos
+volumétricos, 04 Porquê agora e o roteiro, 05 Modelos › (submenu Modelo 1 a
+Modelo 5).** Ao tirar as abas 2 e 4 o menu foi renumerado, para não ficar com
+buracos. Havia aqui uma segunda maquete
 construída por código dentro do `index.html`: foi removida. Duas cenas com a
 mesma implantação divergem sempre, e só uma tinha o terreno real. Com ela
 foi-se a animação de "crescer ao abrir" — se o utilizador der pela falta,
 passa-se para a cena nova em vez de ressuscitar a antiga.
 
 A cena tem: órbita e modo a pé (WASD, shift, manche no telemóvel, colisão
-contra os volumes), sete vistas nas teclas 1 a 7, dia/noite no N.
+contra os volumes), oito vistas nas teclas 1 a 8 (Aérea, Vista larga, Entrada,
+Hotel, Piscina, Moradias, Envolvente, Estádio), dia/noite no N.
 
 **As vistas ao nível do solo saem da implantação, não de coordenadas escritas
 à mão** (`PONTOS.piscina_de`, `hotel_de`, `moradias_de`, `entrada_de`), e
@@ -176,7 +180,8 @@ passam por `desimpedir()`, que afasta a câmara de troncos e de paredes. Já se
 partiram duas vezes por estarem fixas: quando os volumes mudam de sítio, as
 vistas fixas ficam dentro de um edifício.
 
-**Como está feita:** o chão é a fotografia num plano; tudo o que se repete —
+**Como está feita:** o chão é uma malha com cor por vértice, feita da grelha de
+3 m (`ENVOLVENTE.TERRENO.g`); não há fotografia na cena. Tudo o que se repete —
 edifícios vizinhos, árvores, palmeiras, espreguiçadeiras, candeeiros — passa
 por `instanciar()`, que é `InstancedMesh`. Os materiais que acendem de noite
 estão em `EMISSIVOS`, os objetos só-de-noite em `LUZES_NOITE`.
@@ -186,35 +191,43 @@ Armadilhas já apanhadas, para não voltarem:
 - `ShapeGeometry` deitada com `rotateX(+90°)` fica com as normais para baixo
   e **não se desenha**. Por isso `chapa()` passa o z trocado de sinal e roda
   −90°.
-- Pintar as estradas na textura do chão **e** desenhá-las em 3D dava bandas
-  ao dobro da largura e desfocadas. Agora só existem na fotografia.
+- Pintar as estradas numa textura do chão **e** desenhá-las em 3D dava bandas
+  ao dobro da largura e desfocadas. Agora as estradas existem uma vez só, na
+  malha do terreno.
+- Transição da maquete por relógio de parede (`performance.now()`): num sandbox
+  lento o primeiro quadro demorou mais do que a descida e a cena saltou para o
+  fim de uma vez. As transições avançam por fotograma, com teto de 0,05 s (o
+  `dt` do `laco`). Não voltar ao relógio.
 - A deteção de copas apanha relvado sintético e telhados escuros: o campo de
   futebol ficou com um bosque em cima. O filtro está no guião de extração.
 
 ## Estrutura do site (ordem das secções)
 
-Confirmar sempre com `grep -n '<section id=' index.html` — esta lista já
-esteve desatualizada.
+Confirmar sempre com `grep -n '<section id=' index.html` e com os painéis do
+hero (`grep -n 'class="hero-panel' index.html`). Esta lista já esteve
+desatualizada.
 
-1. Loader + menu hambúrguer (fixo, liga a todas as secções por âncora)
-2. Hero com scroll-lock — 5 painéis (`#scrollTrack` / `.hero-panel`)
+1. Loader + menu hambúrguer (fixo; 01 a 04 são âncoras, 05 abre o submenu Modelos)
+2. Hero com scroll-lock por passos — 6 painéis (`.hero-panel`), ver "A maquete
+   no hero": 0 "Um terreno. Um hotel por construir." · 1 a maquete 3D ·
+   2 DIMENSÃO (17.500 m²) · 3 ÍNDICE ATUAL (40%) · 4 PROCESSO (PDM em revisão) ·
+   5 O TERRENO EM NÚMEROS
 3. `#estado` — estado do processo urbanístico
-4. `#pisos` — o hotel a abrir-se camada a camada (imagens em `images/pisos/`)
-5. `#corte` — corte esquemático em SVG (3 pisos, 12 m, cave, explanada)
-6. `#plot` — índice de ocupação atual (40% hotel / 60% livre)
-7. `#expansao` — cenário em avaliação (índice alargado + tipologia mista)
-8. `#modelos` — 5 estudos volumétricos (menu: `07 · Modelos`, antes `10`);
-   o Modelo 1 abre a maquete 3D
-9. `#porque-agora` — os três argumentos (PDM aberto, hospital, Câmara)
-10. `#proximos-passos` — roteiro
-11. `#concept` — parâmetros confirmados (subsolo, explanada/piscinas, postes)
-12. `footer`
+4. `#corte` — corte esquemático, uma aba por modelo (1 a 5; 3 pisos, 12 m, cave, explanada)
+5. `#modelos` — 5 estudos volumétricos, a ficha do índice em avaliação; o Modelo 1 abre a maquete 3D
+6. `#porque-agora` — porquê agora e o roteiro (PDM aberto, hospital, Câmara, passos)
+7. `footer`
 
 **Já não existem:** `#evolucao` (crossfade das 6 fases de construção) e
 `#tour` (visita 360º em Three.js). Foram removidas do `index.html` numa
 sessão anterior, e as pastas `images/evolucao/` e `images/tour/` também já
 não existem. Os dois blocos abaixo descrevem-nas para memória futura, caso
 se queiram recuperar — mas **não estão no site**.
+
+Também saíram `#pisos` (aba 2, "O hotel por dentro", com `images/pisos/`) e
+`#plot` (aba 4, "O que se pode construir"), apagadas a pedido do utilizador, com
+as imagens, o CSS e o JS. O que era só delas não ficou no site. `#expansao`,
+`#concept` e `#proximos-passos` tinham sido fundidas antes.
 
 ## Evolução da construção (`#evolucao`) — REMOVIDA do site
 
@@ -248,8 +261,9 @@ removida. Permanece válido do que aí estava:
   próprio repositório — o site continua sem depender de CDNs. Não trocar por
   um CDN sem pedir.
 - **Nada de WebGL no carregamento do `index.html`.** A cena só arranca quando
-  o Modelo 1 é aberto (o iframe só recebe `src` nessa altura) e o `src` é
-  retirado ao fechar, para libertar o contexto.
+  a pessoa chega ao painel da maquete no hero ou abre o Modelo 1 (o iframe só
+  recebe `src` nessa altura). Ao fechar o Modelo 1, o `src` é retirado, para
+  libertar o contexto.
 - Sem WebGL, a cena mostra um aviso e o Modelo 1 fica só com o render.
 - `images/modelos/modelo1.png` é a **implantação de referência**, mostrada
   mais pequena por baixo. É a Imagem 2 do pedido: o conceito do hotel saiu
@@ -272,9 +286,42 @@ de "largar"). A versão atual avança **um painel por pequena rotação da roda*
 com cooldown (~650ms) para não saltar vários de uma vez numa rajada, e liberta
 o scroll normal ao passar do último painel. Ver o script
 `/* SCROLL-LOCKED HERO (por passos) */` em `index.html`. Não voltar ao modelo
-de scroll contínuo sem pedir confirmação. Os painéis não têm rótulo numerado
-(tipo "01 — O TERRENO") — foi removido a pedido do utilizador; só o `<h1>`
-(e por vezes um `<p class="hero-sub-text">`) por painel.
+de scroll contínuo sem pedir confirmação. Os painéis não têm número no rótulo
+(tipo "01 — O TERRENO") — foi removido a pedido do utilizador. Cada painel tem
+um rótulo sem número (`.step-num`, por exemplo "DIMENSÃO"), um `<h1>` e por
+vezes um `<p class="hero-sub-text">`.
+
+## A maquete no hero (painel 1)
+
+O segundo painel do hero é a maquete: um `iframe` com `maquete.html?embed=1`,
+com um véu de nuvens em CSS (`.hero-maquete-nuvens`) por cima enquanto ela
+arranca. O script `/* MAQUETE 3D NO HERO */` em `index.html` faz a ligação.
+
+- **Arranque:** o `src` só é posto quando a pessoa chega ao painel. Com a cena
+  pronta, a página envia `maquete-iniciar`; a cena responde com
+  `maquete-em-curso` no primeiro quadro da descida, e é aí que o véu sai.
+- **A descida é da cena** (`ENTRADA` em `maquete.html`): 1,1 s de espera, 5,2 s
+  de descida da câmara (de 1250 m de distância, yaw −70°, pitch 40°, até à vista
+  "Aérea") e 0,7 s de fecho. As nuvens (`criarNuvens`: sprites e dois planos a
+  470 m e 590 m) desfazem-se ao longo da descida (`atualizarEntrada`), para a
+  terra aparecer aos poucos.
+- **Tempo por fotograma**, com teto de 0,05 s. Num ecrã normal a descida dura
+  ~7 s. No sandbox leva ~70 s de relógio, por isso os testes esperam por
+  `maquete-fim` e não por um tempo fixo.
+- **Mensagens** (`postMessage`, com `e.source` verificado). Da cena para a
+  página: `maquete-pronta`, `maquete-em-curso`, `maquete-fim`,
+  `maquete-avancar`, `maquete-anterior`, `maquete-erro`. Da página para a cena:
+  `maquete-iniciar`, `maquete-pausar` (ao sair do painel) e `maquete-retomar`
+  (ao voltar). Pausar e retomar não recomeçam a descida: continua de onde ficou.
+- **Navegação dentro da cena:** o iframe engole a roda e o toque, por isso a
+  cena tem, em modo embed, os botões "‹ Anterior" e "Continuar ›" e as setas.
+  Dentro da cena, a roda aproxima a câmara.
+- **Tocar ou usar a roda durante a descida** salta para o fim (`saltarEntrada`).
+- **Movimento reduzido:** o hero não tem passos, por isso não há descida nem
+  véu. A cena carrega-se quando o painel se aproxima do ecrã
+  (`IntersectionObserver`, quando metade do painel está no ecrã) e aparece direta na vista Aérea.
+- **Falhas:** sem WebGL (`maquete-erro`) ou sem arranque em 60 s, o véu sai e
+  aparece a imagem de referência `images/modelos/modelo1.png`.
 
 ## Estilo visual (não redesenhar sem pedir)
 
@@ -306,10 +353,14 @@ contido, sem emojis.
   continua no rodapé.
 - **Site encurtado: 9 secções → 6, 1.160 → 868 palavras.** Fundidas
   `#plot`+`#expansao` e `#corte`+`#concept` e `#porque-agora`+`#proximos-passos`.
-  No `#modelos` cada estudo ficou com uma linha. Menu com 6 entradas (01 a 06)
-  mais `07 · Modelos` (que já foi `10`). As outras entradas `07` que
-  existiram — primeiro as contas, depois a maquete — foram ambas removidas a
-  pedido do utilizador.
+  No `#modelos` cada estudo ficou com uma linha. O menu foi depois renumerado
+  (ver "O Modelo 1 é a cena 3D"). As entradas `07` que existiram — primeiro as
+  contas, depois a maquete — foram removidas a pedido do utilizador.
+- **Abas 2 e 4 apagadas a pedido do utilizador** — `#pisos` ("O hotel por dentro",
+  com `images/pisos/`, o painel lateral e o JS/CSS) e `#plot` ("O que se pode
+  construir"). Nada delas ficou no site. O menu passou a 01 a 05.
+- **Maquete como painel 1 do hero**, logo a seguir ao painel das nuvens. Ver
+  "A maquete no hero (painel 1)". Nada de WebGL até a pessoa chegar a esse painel.
 - **`three.js` só a pedido** — `carregarThree()` injeta o script quando o
   Modelo 1 abre. Não há pedido nenhum no arranque da página.
 - **Maquete mais realista** — MeshStandardMaterial com rugosidade, sol mais
@@ -317,9 +368,9 @@ contido, sem emojis.
 - **Maquete alinhada com `modelo1.png`** — piscina/deck/bar movidos para
   norte (z=-38), entre apartamentos e moradias; pomar plantado só numa faixa
   a 14–36 m do limite (`aoBordo()`), deixando o centro aberto como no render.
-- **`precos.html`** — página à parte, `noindex`, **com entrada no menu
-  (`07 · As contas`)**. O utilizador decidiu expor as contas; por isso a página
-  foi reescrita para aguentar ser lida por terceiros. Quatro secções: o que
+- **`precos.html`** — página à parte, `noindex`, **sem entrada no menu** (a
+  entrada `07 · As contas` foi retirada a pedido do utilizador). A página foi
+  reescrita para aguentar ser lida por terceiros. Quatro secções: o que
   custa pôr de pé, o que se cobra, a sensibilidade, e de onde vem cada número.
   Mostra "área bruta por quarto" com veredito (apertado / coerente / sobra área)
   para denunciar programas incoerentes.
@@ -378,7 +429,10 @@ contido, sem emojis.
 Por ordem de efeito, do que dá mais salto por menos esforço. Os quatro
 primeiros são de graça e não dependem de ninguém de fora.
 
-1. **Ortofoto drapeada sobre o lote.** É de longe o maior salto: em vez de
+1. **Ortofoto drapeada sobre o lote — em suspenso.** O utilizador pediu que a
+   cena não use fotografias como substituto de 3D, e por isso a fotografia saiu
+   da cena. Confirmar antes de voltar a isto. Se avançar, é de longe o maior
+   salto: em vez de
    um verde chapado, o chão passa a ser a imagem aérea real, com os
    caminhos, as manchas de terra e a vegetação que lá estão. Como obter:
    Google Earth, vista **exatamente de cima** (tecla `r` repõe o norte e
@@ -450,7 +504,9 @@ novos: o **#8** atualiza-se sozinho a cada push.
   isso não é regressão do código.
 - O renderizador de software do sandbox anda a ~3 fps: as transições de
   câmara, que demoram 1,25 s num ecrã normal, levam lá perto de 10 s. Dar
-  tempo nos testes antes de concluir que uma vista está errada.
+  tempo nos testes antes de concluir que uma vista está errada. A descida da
+  maquete (7 s num ecrã normal) levou cerca de 70 s de relógio neste sandbox:
+  esperar por `maquete-fim`, não por um tempo fixo.
 - **Screenshot do `index.html` com o Modelo 1 aberto precisa de timeout
   generoso** (o iframe com WebGL não estabiliza depressa): passar
   `timeout` alto e `animations:'disabled'`.

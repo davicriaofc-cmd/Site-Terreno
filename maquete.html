@@ -150,6 +150,12 @@
   .erro{ max-width:44ch; font-size:14px; line-height:1.6; opacity:0.8; }
   .erro a{ color:var(--gold-soft); }
 
+  /* modo embed: a cena a correr dentro do hero da página */
+  .embed-so{ display:none; }
+  body.embed .embed-so{ display:inline-flex; }
+  body.embed .voltar{ display:none; }
+  body.embed .topo{ padding-left:84px; }     /* o botão do menu da página fica no canto */
+  body.embed .carregar{ display:none; }
   .etiqueta{
     position:fixed; z-index:14; pointer-events:none;
     font-family:'IBM Plex Mono',monospace; font-size:10px; letter-spacing:0.1em;
@@ -171,6 +177,12 @@
   @media (max-width:420px){
     .titulo{ display:none; }
   }
+  /* telemóvel, modo embed: a barra do hero cabe sem cortar o botão Continuar */
+  @media (max-width:520px){
+    body.embed .topo{ padding-left:70px; gap:8px; }
+    body.embed #btnInfo{ display:none; }
+    body.embed .topo .btn{ letter-spacing:0.06em; }
+  }
 </style>
 </head>
 <body>
@@ -179,6 +191,7 @@
 
 <div class="topo">
   <a class="voltar mono" href="index.html">‹ Voltar</a>
+  <button class="btn embed-so" id="btnAnterior" type="button">‹ Anterior</button>
   <div class="titulo">
     <h1 id="tituloCena">Maquete <em>3D</em></h1>
     <span class="sub mono">17.500 m² · Montemor-o-Novo · maquete conceptual</span>
@@ -186,6 +199,7 @@
   <div class="topo-dir">
     <button class="btn" id="btnLuz" type="button">Noite</button>
     <button class="btn icone" id="btnInfo" type="button" aria-label="Informação">i</button>
+    <button class="btn on embed-so" id="btnContinuar" type="button">Continuar ›</button>
   </div>
 </div>
 
@@ -291,7 +305,13 @@ var elBarra = document.getElementById('barra');
 var elPasso = document.getElementById('passo');
 var elErro  = document.getElementById('erro');
 
+var EMBED = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
+if(EMBED) document.body.classList.add('embed');
+function postar(tipo, extra){
+  if(EMBED) window.parent.postMessage(Object.assign({ tipo: tipo }, extra || {}), '*');
+}
 function falhar(msg){
+  if(EMBED){ postar('maquete-erro', { texto: msg }); return; }
   elCarregar.classList.remove('fora');
   elCarregar.querySelector('h2').innerHTML = 'Sem <em>3D</em> neste ecrã';
   elBarra.parentNode.hidden = true;
@@ -1475,12 +1495,154 @@ function redimensionar(){
   renderer.setSize(w,h,false);
   camera.aspect = w/h; camera.updateProjectionMatrix();
 }
+/* ---------- a descida através das nuvens (só no modo embed) ----------
+   A câmara começa acima de duas camadas de nuvens e desce até ao terreno. As
+   nuvens são desenhadas por código (sprites e mantos) e desvanecem quando a
+   câmara sai abaixo da base. A cena só avança quando o hero a pede por
+   mensagem, e avisa quando começa e quando acaba. */
+var ativa = !EMBED, transicao = null, NUVENS = null, DESCIDA = null;
+var ENTRADA = { espera: 1.1, descida: 5.2, fim: 0.7 };
+
+function desenharNuvens(S, n, Rf, alfa, espalha){
+  var cv = document.createElement('canvas'); cv.width = cv.height = S;
+  var g = cv.getContext('2d');
+  for(var i=0; i<n; i++){
+    var x = S*(0.5 + (Rf()-0.5)*espalha), y = S*(0.42 + (Rf()-0.5)*0.36);
+    var r = S*(0.06 + 0.14*Rf());
+    var a = alfa*(0.45 + 0.55*Rf());
+    var grd = g.createRadialGradient(x, y, 0, x, y, r);
+    grd.addColorStop(0, 'rgba(255,255,255,'+a.toFixed(3)+')');
+    grd.addColorStop(0.6, 'rgba(255,255,255,'+(a*0.65).toFixed(3)+')');
+    grd.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = grd;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI*2); g.fill();
+  }
+  // a base das nuvens é mais cinzenta: a sombra só pinta onde já há nuvem
+  g.globalCompositeOperation = 'source-atop';
+  var sombra = g.createLinearGradient(0, S*0.45, 0, S);
+  sombra.addColorStop(0, 'rgba(120,140,162,0)');
+  sombra.addColorStop(1, 'rgba(120,140,162,0.42)');
+  g.fillStyle = sombra; g.fillRect(0, 0, S, S);
+  var t = new THREE.CanvasTexture(cv);
+  if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function criarNuvens(){
+  var Rn = semente(4242);
+  var grupo = new THREE.Group(), mats = [];
+  for(var v=0; v<3; v++){
+    var mv = new THREE.SpriteMaterial({ map: desenharNuvens(256, 20, Rn, 0.95, 0.9),
+                                        transparent: true, depthWrite: false, opacity: 0.9 });
+    mv.userData.base = 0.9; mats.push(mv);
+  }
+  for(var i=0; i<78; i++){
+    var sp = new THREE.Sprite(mats[i%3]);
+    var w = 240 + Rn()*360;
+    sp.scale.set(w, w*0.56, 1);
+    sp.position.set(-980 + Rn()*1960, 430 + Rn()*210, -980 + Rn()*1960);
+    grupo.add(sp);
+  }
+  [470, 590].forEach(function(y){
+    var mm = new THREE.MeshBasicMaterial({ map: desenharNuvens(1024, 300, Rn, 0.9, 1.25),
+                                          transparent: true, depthWrite: false, opacity: 0.95 });
+    mm.userData.base = 0.95; mats.push(mm);
+    var pl = new THREE.Mesh(new THREE.PlaneGeometry(3400, 3400), mm);
+    pl.rotation.x = -Math.PI/2; pl.position.set(0, y, 0);
+    grupo.add(pl);
+  });
+  grupo.visible = false;
+  scene.add(grupo);
+  NUVENS = { grupo: grupo, mats: mats, ceu: new THREE.Color(0xC9D3DA), nuvem: new THREE.Color(0xEDF2F6) };
+}
+
+// k = 1 com as nuvens em cheio, 0 sem nuvens: o céu e o nevoeiro acompanham
+function aplicarNuvens(k){
+  NUVENS.grupo.visible = k > 0.002;
+  NUVENS.mats.forEach(function(m){ m.opacity = m.userData.base * k; });
+  scene.background.lerpColors(NUVENS.ceu, NUVENS.nuvem, k);
+  scene.fog.color.lerpColors(NUVENS.ceu, NUVENS.nuvem, k);
+  scene.fog.near = 520 + (60 - 520)*k;
+  scene.fog.far  = 1550 + (900 - 1550)*k;
+}
+
+function prepararDescida(){
+  var c = centroide(LOTE);
+  DESCIDA = {
+    alvo: new THREE.Vector3(c[0], 6, c[1]),
+    ini:  { yaw: rad(-70), pitch: rad(40), dist: 1250 },
+    fim:  { yaw: 0,        pitch: rad(66), dist: 400 }      // a vista "Aérea"
+  };
+}
+// põe a câmara na pose do ponto e del (0 = início, 1 = vista Aérea); devolve a altitude
+function definirPose(e){
+  orb.alvo.copy(DESCIDA.alvo);
+  orb.yaw   = DESCIDA.ini.yaw   + (DESCIDA.fim.yaw   - DESCIDA.ini.yaw)*e;
+  orb.pitch = DESCIDA.ini.pitch + (DESCIDA.fim.pitch - DESCIDA.ini.pitch)*e;
+  orb.dist  = DESCIDA.ini.dist  + (DESCIDA.fim.dist  - DESCIDA.ini.dist)*e;
+  return DESCIDA.alvo.y + orb.dist*Math.sin(orb.pitch);
+}
+// cena montada: fica à espera, já com o primeiro quadro desenhado
+function prepararEmbed(){
+  prepararDescida();
+  definirPose(0);
+  aplicarNuvens(1);
+  aplicarCamara();
+  renderer.render(scene, camera);
+  postar('maquete-pronta');
+}
+function iniciarEntrada(){
+  if(!renderer || !DESCIDA || !NUVENS) return;
+  transicao = { t: 0, reportado: false };   // t: segundos de transição, somados por fotograma (ver laco)
+  ativa = true;
+  relogio = performance.now();
+  if(!raf) raf = requestAnimationFrame(laco);
+}
+// o tempo anda por fotograma, com o mesmo teto dos movimentos da câmara:
+// se um quadro demorar, a descida fica mais lenta, não salta para o fim
+function atualizarEntrada(dt){
+  transicao.t += dt;
+  var t = transicao.t;
+  if(t >= ENTRADA.espera + ENTRADA.descida + ENTRADA.fim){ terminarEntrada(); return; }
+  var k = clamp((t - ENTRADA.espera)/ENTRADA.descida, 0, 1);
+  var e = k < 0.5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3)/2;   // entra e sai suave
+  definirPose(e);
+  // as nuvens desfazem-se ao longo de quase toda a descida, para a terra aparecer aos poucos
+  var v = clamp((k - 0.12)/0.73, 0, 1);
+  aplicarNuvens(1 - v*v*(3 - 2*v));
+}
+function terminarEntrada(){
+  var rep = transicao && transicao.reportado;
+  transicao = null;
+  definirPose(1);
+  aplicarNuvens(0);
+  aplicarLuz();                       // repõe o dia ou a noite, como estavam
+  if(!rep) postar('maquete-em-curso');
+  postar('maquete-fim');
+}
+function saltarEntrada(){
+  if(transicao) transicao.t = 1e9;     // o próximo quadro dá a descida por terminada
+}
+
+window.addEventListener('message', function(e){
+  if(!EMBED || e.source !== window.parent || !e.data) return;
+  if(e.data.tipo === 'maquete-iniciar') iniciarEntrada();
+  else if(e.data.tipo === 'maquete-pausar') ativa = false;
+  else if(e.data.tipo === 'maquete-retomar' && !ativa){
+    ativa = true; relogio = performance.now();
+    if(!raf) raf = requestAnimationFrame(laco);
+  }
+});
+
 function laco(){
+  if(!ativa){ raf = null; return; }
   raf = requestAnimationFrame(laco);
   var agora = performance.now();
   var dt = Math.min(0.05, (agora - relogio)/1000); relogio = agora;
 
-  if(tween){
+  if(transicao){
+    atualizarEntrada(dt);
+  } else if(tween){
     tween.t += dt/tween.dur;
     var p = Math.min(1, tween.t);
     var e = p<0.5 ? 4*p*p*p : 1-Math.pow(-2*p+2,3)/2;   // entra e sai suave
@@ -1496,6 +1658,7 @@ function laco(){
   if(modo === 'pe') andar(dt);
   aplicarCamara();
   renderer.render(scene, camera);
+  if(transicao && !transicao.reportado){ transicao.reportado = true; postar('maquete-em-curso'); }
 }
 
 /* ------------------------------------------------- 14. entradas */
@@ -1504,6 +1667,7 @@ function ligarControlos(){
   if(tatil) document.body.classList.add('tatil');
 
   canvas.addEventListener('pointerdown', function(e){
+    if(transicao){ saltarEntrada(); return; }
     if(e.pointerType === 'touch' && toques) return;
     arrastar = true; parado = 0; tween = null;
     ultX = e.clientX; ultY = e.clientY;
@@ -1532,6 +1696,7 @@ function ligarControlos(){
   });
   canvas.addEventListener('wheel', function(e){
     e.preventDefault();
+    if(transicao){ saltarEntrada(); return; }
     if(modo === 'pe') return;
     tween = null; parado = 0;
     orb.dist = clamp(orb.dist + e.deltaY*0.5, 26, 1500);
@@ -1550,7 +1715,7 @@ function ligarControlos(){
       e.preventDefault();
       var d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
                          e.touches[0].clientY-e.touches[1].clientY);
-      if(modo === 'orbita') orb.dist = clamp(orb.dist * (toques/d), 26, 1500);
+      if(modo === 'orbita' && !transicao) orb.dist = clamp(orb.dist * (toques/d), 26, 1500);
       toques = d; parado = 0; tween = null;
     }
   }, {passive:false});
@@ -1580,6 +1745,11 @@ function ligarControlos(){
 
   document.addEventListener('keydown', function(e){
     var k = e.key.toLowerCase();
+    if(transicao){ saltarEntrada(); return; }
+    if(EMBED && modo === 'orbita'){         // nas vistas, as setas e a página seguinte avançam o hero
+      if(['ArrowRight','ArrowDown','PageDown'].indexOf(e.key) >= 0){ postar('maquete-avancar'); return; }
+      if(['ArrowLeft','ArrowUp','PageUp'].indexOf(e.key) >= 0){ postar('maquete-anterior'); return; }
+    }
     if(k==='w'||k==='a'||k==='s'||k==='d') teclas[k] = true;
     if(k==='arrowup') teclas.w = true;
     if(k==='arrowdown') teclas.s = true;
@@ -1643,6 +1813,9 @@ function montarInterface(linhaLimite){
     document.querySelector('.titulo .sub').textContent =
       '17.500 M² · A BASE REAL, SEM O PROJETO';
   }
+  var bCont = document.getElementById('btnContinuar'), bAnt = document.getElementById('btnAnterior');
+  if(bCont) bCont.addEventListener('click', function(){ postar('maquete-avancar'); });
+  if(bAnt) bAnt.addEventListener('click', function(){ postar('maquete-anterior'); });
   document.getElementById('btnOrbita').addEventListener('click', function(){ trocarModo('orbita'); });
   document.getElementById('btnPe').addEventListener('click', function(){ trocarModo('pe'); });
   document.getElementById('btnLuz').addEventListener('click', function(){ nocturno = !nocturno; aplicarLuz(); });
@@ -1685,10 +1858,13 @@ var ETAPAS = [
         construirProjeto();
       }
   }],
+  ['A pôr as nuvens no céu', function(){ if(EMBED && !menosMovimento) criarNuvens(); }],
   ['A acender a luz',        function(){
       aplicarLuz(); redimensionar(); ligarControlos(); montarInterface(linhaLimite);
+      if(EMBED && !menosMovimento){ prepararEmbed(); return; }
       irPara(VISTAS[0], true);
-      if(!menosMovimento){
+      if(EMBED){ ativa = true; postar('maquete-em-curso'); postar('maquete-fim'); }
+      else if(!menosMovimento){
         tween = {de:{alvo:orb.alvo.clone(), yaw:orb.yaw-rad(26), pitch:rad(78), dist:1000},
                  para:{alvo:orb.alvo.clone(), yaw:orb.yaw, pitch:rad(66), dist:430},
                  t:0, dur:2.6};
