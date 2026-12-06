@@ -161,10 +161,10 @@ iframe**, e daí pelo botão "Abrir em ecrã inteiro". Houve uma entrada de menu
 `07 · Maquete 3D navegável` a apontar para a mesma cena: o utilizador mandou
 apagá-la, por ser rota a dobrar. Os Modelos já foram o `07` e, em conversas
 antigas, a "aba 10" — se o utilizador lhe chamar isso, é desta que fala.
-**Menu atual: 01 Estado do processo, 02 O edifício em corte, 03 5 estudos
-volumétricos, 04 Porquê agora e o roteiro, 05 Modelos › (submenu Modelo 1 a
-Modelo 5).** Ao tirar as abas 2 e 4 o menu foi renumerado, para não ficar com
-buracos. Havia aqui uma segunda maquete
+**Menu atual: 01 Estado do processo, 02 O hotel piso a piso, 03 O edifício em
+corte, 04 5 estudos volumétricos, 05 Porquê agora e o roteiro, 06 Modelos ›
+(submenu Modelo 1 a Modelo 5).** A aba 2 voltou; a aba 4 continua apagada, e o
+menu tem 01 a 06 sem buracos. Havia aqui uma segunda maquete
 construída por código dentro do `index.html`: foi removida. Duas cenas com a
 mesma implantação divergem sempre, e só uma tinha o terreno real. Com ela
 foi-se a animação de "crescer ao abrir" — se o utilizador der pela falta,
@@ -198,6 +198,10 @@ Armadilhas já apanhadas, para não voltarem:
   lento o primeiro quadro demorou mais do que a descida e a cena saltou para o
   fim de uma vez. As transições avançam por fotograma, com teto de 0,05 s (o
   `dt` do `laco`). Não voltar ao relógio.
+- Scroll programado do hero (`goTo`, `release`): o scroll passava por painéis
+  intermédios (4 e depois 5), e a maquete, que só desce na primeira chegada,
+  ficava presa. Por isso o scroll sincronizado ignora o scroll que o próprio
+  hero pede até chegar ao destino (`pedirScroll`).
 - A deteção de copas apanha relvado sintético e telhados escuros: o campo de
   futebol ficou com um bosque em cima. O filtro está no guião de extração.
 
@@ -207,16 +211,17 @@ Confirmar sempre com `grep -n '<section id=' index.html` e com os painéis do
 hero (`grep -n 'class="hero-panel' index.html`). Esta lista já esteve
 desatualizada.
 
-1. Loader + menu hambúrguer (fixo; 01 a 04 são âncoras, 05 abre o submenu Modelos)
+1. Loader + menu hambúrguer (fixo; 01 a 05 são âncoras, 06 abre o submenu Modelos)
 2. Hero com scroll-lock por passos — 6 painéis (`.hero-panel`), ver "A maquete
-   no hero": 0 "Um terreno. Um hotel por construir." · 1 a maquete 3D ·
-   2 DIMENSÃO (17.500 m²) · 3 ÍNDICE ATUAL (40%) · 4 PROCESSO (PDM em revisão) ·
-   5 O TERRENO EM NÚMEROS
+   no hero": 0 "Um terreno. Um hotel por construir." · 1 DIMENSÃO (17.500 m²) ·
+   2 ÍNDICE ATUAL (40%) · 3 PROCESSO (PDM em revisão) · 4 O TERRENO EM NÚMEROS ·
+   5 a maquete 3D (o último painel)
 3. `#estado` — estado do processo urbanístico
-4. `#corte` — corte esquemático, uma aba por modelo (1 a 5; 3 pisos, 12 m, cave, explanada)
-5. `#modelos` — 5 estudos volumétricos, a ficha do índice em avaliação; o Modelo 1 abre a maquete 3D
-6. `#porque-agora` — porquê agora e o roteiro (PDM aberto, hospital, Câmara, passos)
-7. `footer`
+4. `#pisos` — "O hotel por dentro": o edifício montado, aberto camada a camada (aba 2)
+5. `#corte` — corte esquemático, uma aba por modelo (1 a 5; 3 pisos, 12 m, cave, explanada)
+6. `#modelos` — 5 estudos volumétricos, a ficha do índice em avaliação; o Modelo 1 abre a maquete 3D
+7. `#porque-agora` — porquê agora e o roteiro (PDM aberto, hospital, Câmara, passos)
+8. `footer`
 
 **Já não existem:** `#evolucao` (crossfade das 6 fases de construção) e
 `#tour` (visita 360º em Three.js). Foram removidas do `index.html` numa
@@ -224,10 +229,10 @@ sessão anterior, e as pastas `images/evolucao/` e `images/tour/` também já
 não existem. Os dois blocos abaixo descrevem-nas para memória futura, caso
 se queiram recuperar — mas **não estão no site**.
 
-Também saíram `#pisos` (aba 2, "O hotel por dentro", com `images/pisos/`) e
-`#plot` (aba 4, "O que se pode construir"), apagadas a pedido do utilizador, com
-as imagens, o CSS e o JS. O que era só delas não ficou no site. `#expansao`,
-`#concept` e `#proximos-passos` tinham sido fundidas antes.
+Também saiu `#plot` (aba 4, "O que se pode construir"), apagada a pedido do
+utilizador, com o CSS e o JS. O que era só dela não ficou no site. `#expansao`,
+`#concept` e `#proximos-passos` tinham sido fundidas antes. A aba 2 (`#pisos`)
+chegou a ser apagada e foi reposta a pedido do utilizador.
 
 ## Evolução da construção (`#evolucao`) — REMOVIDA do site
 
@@ -291,9 +296,9 @@ de scroll contínuo sem pedir confirmação. Os painéis não têm número no r�
 um rótulo sem número (`.step-num`, por exemplo "DIMENSÃO"), um `<h1>` e por
 vezes um `<p class="hero-sub-text">`.
 
-## A maquete no hero (painel 1)
+## A maquete no hero (último painel)
 
-O segundo painel do hero é a maquete: um `iframe` com `maquete.html?embed=1`,
+O último painel do hero é a maquete: um `iframe` com `maquete.html?embed=1`,
 com um véu de nuvens em CSS (`.hero-maquete-nuvens`) por cima enquanto ela
 arranca. O script `/* MAQUETE 3D NO HERO */` em `index.html` faz a ligação.
 
@@ -312,7 +317,9 @@ arranca. O script `/* MAQUETE 3D NO HERO */` em `index.html` faz a ligação.
   página: `maquete-pronta`, `maquete-em-curso`, `maquete-fim`,
   `maquete-avancar`, `maquete-anterior`, `maquete-erro`. Da página para a cena:
   `maquete-iniciar`, `maquete-pausar` (ao sair do painel) e `maquete-retomar`
-  (ao voltar). Pausar e retomar não recomeçam a descida: continua de onde ficou.
+  (ao voltar). A descida só acontece na primeira chegada; depois, voltar ao
+  painel retoma. Pausar e retomar não recomeçam a descida: continua de onde
+  ficou. Libertar o hero (passar para a página) pausa a cena.
 - **Navegação dentro da cena:** o iframe engole a roda e o toque, por isso a
   cena tem, em modo embed, os botões "‹ Anterior" e "Continuar ›" e as setas.
   Dentro da cena, a roda aproxima a câmara.
@@ -320,6 +327,9 @@ arranca. O script `/* MAQUETE 3D NO HERO */` em `index.html` faz a ligação.
 - **Movimento reduzido:** o hero não tem passos, por isso não há descida nem
   véu. A cena carrega-se quando o painel se aproxima do ecrã
   (`IntersectionObserver`, quando metade do painel está no ecrã) e aparece direta na vista Aérea.
+- **Modelo 1 (fora do hero):** a mesma descida, a começar logo ao terminar a
+  montagem, quando se abre o Modelo 1 na secção Modelos ou em ecrã inteiro. Os
+  Modelos 2 a 5 (base) mantêm a entrada antiga.
 - **Falhas:** sem WebGL (`maquete-erro`) ou sem arranque em 60 s, o véu sai e
   aparece a imagem de referência `images/modelos/modelo1.png`.
 
@@ -356,11 +366,12 @@ contido, sem emojis.
   No `#modelos` cada estudo ficou com uma linha. O menu foi depois renumerado
   (ver "O Modelo 1 é a cena 3D"). As entradas `07` que existiram — primeiro as
   contas, depois a maquete — foram removidas a pedido do utilizador.
-- **Abas 2 e 4 apagadas a pedido do utilizador** — `#pisos` ("O hotel por dentro",
-  com `images/pisos/`, o painel lateral e o JS/CSS) e `#plot` ("O que se pode
-  construir"). Nada delas ficou no site. O menu passou a 01 a 05.
-- **Maquete como painel 1 do hero**, logo a seguir ao painel das nuvens. Ver
-  "A maquete no hero (painel 1)". Nada de WebGL até a pessoa chegar a esse painel.
+- **Aba 4 apagada, aba 2 reposta** (a pedido do utilizador). A aba 2, `#pisos`
+  ("O hotel por dentro", com `images/pisos/`, o painel lateral e o JS/CSS),
+  voltou tal como estava. A aba 4 (`#plot`, "O que se pode construir") saiu, com
+  o CSS e o JS, e nada dela ficou no site.
+- **Maquete como último painel do hero**, depois de "O terreno em números". Ver
+  "A maquete no hero (último painel)". Nada de WebGL até a pessoa chegar a esse painel.
 - **`three.js` só a pedido** — `carregarThree()` injeta o script quando o
   Modelo 1 abre. Não há pedido nenhum no arranque da página.
 - **Maquete mais realista** — MeshStandardMaterial com rugosidade, sol mais

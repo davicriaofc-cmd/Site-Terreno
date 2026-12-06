@@ -1858,10 +1858,12 @@ var ETAPAS = [
         construirProjeto();
       }
   }],
-  ['A pôr as nuvens no céu', function(){ if(EMBED && !menosMovimento) criarNuvens(); }],
+  ['A pôr as nuvens no céu', function(){ if(!menosMovimento && (EMBED || !SO_BASE)) criarNuvens(); }],
   ['A acender a luz',        function(){
       aplicarLuz(); redimensionar(); ligarControlos(); montarInterface(linhaLimite);
-      if(EMBED && !menosMovimento){ prepararEmbed(); return; }
+      // a descida das nuvens: no hero só arranca quando a página pede (maquete-iniciar);
+      // no Modelo 1, fora do hero, começa logo ao terminar a montagem
+      if(!menosMovimento && (EMBED || !SO_BASE)){ prepararEmbed(); if(!EMBED) iniciarEntrada(); return; }
       irPara(VISTAS[0], true);
       if(EMBED){ ativa = true; postar('maquete-em-curso'); postar('maquete-fim'); }
       else if(!menosMovimento){
