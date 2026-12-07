@@ -6,11 +6,14 @@ projeto e o processo urbanístico à medida que avança.
 
 ## Estado atual
 
-- Branch de trabalho: `claude/zen-curie-lr4ixr` → PR #8, saído de `main` já
-  com o trabalho do PR #6 integrado (confirmar sempre com `git log`). O #8
-  atualiza-se sozinho a cada push — não abrir PRs novos. Os
-  `claude/site-assistance-pk5n2b` / PR #6 e `claude/mano-slfa79` / PR #2 são
-  histórico.
+- Branch de trabalho (dezembro de 2026): `claude/gracious-galileo-0ubnmx`, **sem
+  PR**. Leva o trabalho do `claude/zen-curie-lr4ixr` (PR #8, ainda aberto), a
+  remoção das abas Estado do processo, corte e Porquê agora, e a implantação
+  nova da maquete. **A produção na Vercel serve a `main`** — o que está neste
+  branch não está publicado até ser integrado na `main`. Perguntar ao
+  utilizador antes de abrir PR ou de integrar (confirmar sempre com `git log`).
+  Os `claude/site-assistance-pk5n2b` / PR #6 e `claude/mano-slfa79` / PR #2
+  são histórico.
 - Ficheiros: `index.html` (o site), `precos.html` (as contas, sem entrada no
   menu), `maquete.html` (a cena 3D — é o Modelo 1 e o painel da maquete no
   hero), `js/implantacao.js` (lote e volumes), `js/envolvente.js` (o que existe
@@ -66,7 +69,8 @@ projeto e o processo urbanístico à medida que avança.
   do Território.
 - **Postes (MT elétrica + madeira telecomunicações):** remoção a cargo do
   proprietário, pedida assim que houver projeto aprovado.
-- **Roteiro (secção `#porque-agora`, "Porquê agora e o roteiro"):** 1) pedido de aumento de
+- **Roteiro** (a secção `#porque-agora` que o mostrava foi retirada do site em
+  dezembro de 2026, a pedido do utilizador; os factos continuam válidos): 1) pedido de aumento de
   índice, 2) pedido de tipologia mista, 3) topografia + desenhos conceituais
   com arquiteto (em paralelo), 4) aprovação prioritária (apoio já manifestado
   por Urbanismo + Turismo).
@@ -128,18 +132,51 @@ O polígono do lote e o centro, dimensões e rotação de cada volume estão em
 `afastar(pol,d)` (recuo por bissetriz) e `viaDeAcesso(pol,pegadas,d,margem)`
 (a via que contorna o construído em vez de lhe passar por baixo).
 
-**Os volumes foram reencaixados no polígono real** por um solver de relaxação
-(empurra para dentro do lote, separa colisões, o L do hotel e a fila de
-moradias andam como peças rígidas). O resultado, verificado:
+**Implantação de dezembro de 2026** — refeita a partir das marcações que o
+utilizador fez por cima da maquete (vermelho, casas, azul, branco, amarelo,
+verde). O resultado, verificado por guião com a cena carregada:
 
-- Hotel em L (56×16 + 16×22) ao longo do limite poente, recuo 11 m.
-- Apartamentos (52×14) no lobo norte, recuo 7 m.
-- 10 moradias (8×12) ao longo do limite nascente, espaçadas 11,2 m, recuo 7 m.
-- Deck 34×24 com piscina de 200 m² e bar, ao centro, recuo 20 m.
-- Relvado de eventos (28×20) na cauda sul, recuo 5 m.
-- **Nenhum canto de nenhum volume sai do lote.** Era requisito explícito do
-  utilizador. Se mexeres num volume, revalida os outros — o guião do solver
-  está no histórico.
+- **Hotel, edifício principal** (`HOTEL_A`, 56×16, rot 71,4): desceu para a
+  cauda sul, ao longo do limite poente, com o topo sul onde apontava a seta
+  amarela. Recuo 7 m (5,8 m às varandas). Entrada com pala de 14×9 m virada a
+  nascente, para o estacionamento, **suspensa da fachada por dois tirantes e
+  sem pilares**: a faixa de largada passa por baixo dela, e os pilares que teve
+  ficavam no caminho dos carros e num lugar de estacionamento. Esplanada na
+  cobertura no topo sul. Ficou paralelo ao limite poente, como no render: rodou
+  37° em relação à posição antiga. Com o ângulo antigo, na cauda, o melhor
+  recuo possível era 1,9 m e não sobrava faixa para o estacionamento.
+- **Segundo bloco do hotel** (`HOTEL_B`, 16×22): ficou onde estava — a marca
+  amarela rodeava só o edifício principal. Por isso o hotel deixou de ser um L.
+- **Apartamentos** (`APART`, 52×14, rot −51,45): no lado poente do lobo norte
+  (seta vermelha), paralelos ao limite desse lado. Recuo 6 m (4,85 m às varandas).
+- **10 moradias** (8 m de frente × 12 m de fundo, rot −43,34, espaçadas 11,62 m):
+  ao longo do limite nascente, como na imagem de referência, com as costas a
+  5,5 m do limite e **a frente, a entrada, o terraço e o jardim virados ao
+  interior** — antes mostravam paredes cegas à piscina e formavam uma barra
+  corrida. Sebes altas entre vizinhas, caminho em frente, jacuzzi no canto de trás.
+- **Piscina, deck e bar**: a mesma composição, rodada 180° (rot 223,4). O bar
+  passou para o lado das moradias e liga ao caminho delas por um terraço.
+- **Relvado de eventos** (28×20): a sudeste do deck, com pérgula.
+- **Estacionamento** (`PARQUE`): na faixa junto ao limite sudeste da cauda
+  (marca verde). Corredor de 6 m em sentido único — entra-se a norte e sai-se a
+  sul, pela via de serviço —, 28 lugares de 2,5×5 m e 3 canteiros com árvore,
+  faixa de largada debaixo da pala do hotel. O resto do estacionamento é em
+  cave (`#pisos`).
+- **Arbustos** (marcas azuis): faixa em frente das moradias e orla ao longo do
+  limite sudeste, em maciços de vários tamanhos, nenhum acima de 2 m.
+- **Nenhum canto de nenhum volume sai do lote**, nem varandas, palas, jardins
+  ou lugares de estacionamento (folga mínima 1,1 m, na sebe do
+  estacionamento). Nenhum volume se sobrepõe a outro. Se mexeres num volume,
+  revalida os outros — o guião de verificação está no histórico desta sessão.
+
+**Convenção de rotação — a única válida.** Um volume com rotação r tem o eixo
+local x em (cos r, −sin r) e o eixo local z em (sin r, cos r): é a do three.js.
+`doLocal()` e `paraLocal()` no `maquete.html` são as únicas passagens entre o
+referencial de um volume e o do mundo. Até dezembro de 2026 `dentroPegada`,
+`viaDeAcesso`, `superficie` e o posicionamento à volta do deck liam as rotações
+ao espelho: o desenho e as verificações não coincidiam — os apartamentos e o
+hotel saíam do lote, as moradias formavam uma barra corrida e o remate da
+piscina atravessava a água (parecia uma piscina de duas pistas).
 
 Nada aqui está alinhado com os eixos: o lote é oblíquo, por isso o deck, a
 piscina, o bar, as espreguiçadeiras e o relvado levam todos a rotação da
@@ -161,10 +198,10 @@ iframe**, e daí pelo botão "Abrir em ecrã inteiro". Houve uma entrada de menu
 `07 · Maquete 3D navegável` a apontar para a mesma cena: o utilizador mandou
 apagá-la, por ser rota a dobrar. Os Modelos já foram o `07` e, em conversas
 antigas, a "aba 10" — se o utilizador lhe chamar isso, é desta que fala.
-**Menu atual: 01 Estado do processo, 02 O hotel piso a piso, 03 O edifício em
-corte, 04 5 estudos volumétricos, 05 Porquê agora e o roteiro, 06 Modelos ›
-(submenu Modelo 1 a Modelo 5).** A aba 2 voltou; a aba 4 continua apagada, e o
-menu tem 01 a 06 sem buracos. Havia aqui uma segunda maquete
+**Menu atual (dezembro de 2026): 01 O hotel piso a piso, 02 5 estudos
+volumétricos, 03 Modelos › (submenu Modelo 1 a Modelo 5).** Estado do processo,
+O edifício em corte e Porquê agora e o roteiro foram retirados a pedido do
+utilizador, com o conteúdo; o menu foi renumerado sem buracos. Havia aqui uma segunda maquete
 construída por código dentro do `index.html`: foi removida. Duas cenas com a
 mesma implantação divergem sempre, e só uma tinha o terreno real. Com ela
 foi-se a animação de "crescer ao abrir" — se o utilizador der pela falta,
@@ -185,6 +222,18 @@ vistas fixas ficam dentro de um edifício.
 edifícios vizinhos, árvores, palmeiras, espreguiçadeiras, candeeiros — passa
 por `instanciar()`, que é `InstancedMesh`. Os materiais que acendem de noite
 estão em `EMISSIVOS`, os objetos só-de-noite em `LUZES_NOITE`.
+
+O pormenor dos edifícios (caixilharia, guardas de vidro, palas entre quartos,
+platibanda, painéis solares em estrutura, mobiliário, carros) passa por
+`Kit`: cada peça é uma caixa dada no referencial do volume, e o `Kit` junta
+tudo num `InstancedMesh` por material. As peças do `Kit` são caixas
+esticadas, por isso **os materiais do `Kit` não levam textura** — esticava com
+elas. As únicas texturas (`construirTexturas`: relva aparada, lajeado,
+asfalto, célula fotovoltaica, reflexos da água) são desenhadas em canvas e só
+se usam em `chapa()` e `fita()`, que têm coordenadas em metros, ou em peças de
+tamanho fixo como o painel solar. Não são fotografias. Os painéis inclinam-se
+16° para o eixo local que aponta mais a sul — cada edifício está rodado de
+outra maneira. `ANIMAR` guarda as animações por fotograma (a água).
 
 Armadilhas já apanhadas, para não voltarem:
 
@@ -211,17 +260,17 @@ Confirmar sempre com `grep -n '<section id=' index.html` e com os painéis do
 hero (`grep -n 'class="hero-panel' index.html`). Esta lista já esteve
 desatualizada.
 
-1. Loader + menu hambúrguer (fixo; 01 a 05 são âncoras, 06 abre o submenu Modelos)
+1. Loader + menu hambúrguer (fixo; 01 e 02 são âncoras, 03 abre o submenu Modelos)
 2. Hero com scroll-lock por passos — 6 painéis (`.hero-panel`), ver "A maquete
    no hero": 0 "Um terreno. Um hotel por construir." · 1 DIMENSÃO (17.500 m²) ·
    2 ÍNDICE ATUAL (40%) · 3 PROCESSO (PDM em revisão) · 4 O TERRENO EM NÚMEROS ·
    5 a maquete 3D (o último painel)
-3. `#estado` — estado do processo urbanístico
-4. `#pisos` — "O hotel por dentro": o edifício montado, aberto camada a camada (aba 2)
-5. `#corte` — corte esquemático, uma aba por modelo (1 a 5; 3 pisos, 12 m, cave, explanada)
-6. `#modelos` — 5 estudos volumétricos, a ficha do índice em avaliação; o Modelo 1 abre a maquete 3D
-7. `#porque-agora` — porquê agora e o roteiro (PDM aberto, hospital, Câmara, passos)
-8. `footer`
+3. `#pisos` — "O hotel por dentro": o edifício montado, aberto camada a camada
+4. `#modelos` — 5 estudos volumétricos, a ficha do índice em avaliação; o Modelo 1 abre a maquete 3D
+5. `footer`
+
+`#estado`, `#corte` e `#porque-agora` foram retirados em dezembro de 2026 a
+pedido do utilizador, com o conteúdo, o CSS e o JS que eram só deles.
 
 **Já não existem:** `#evolucao` (crossfade das 6 fases de construção) e
 `#tour` (visita 360º em Three.js). Foram removidas do `index.html` numa
@@ -352,7 +401,17 @@ contido, sem emojis.
 ## Estado do que estava combinado
 
 **Feito:**
-- Corte com **aba por modelo (1 a 5)** — `#corte`. Os desenhos são gerados de
+- **Implantação da maquete refeita (dezembro de 2026)** a partir das marcações
+  do utilizador — ver "A implantação vive num sítio só". Mais pormenor em todos
+  os edifícios (caixilharia, varandas com guarda de vidro, palas, portas, pala
+  de entrada com letreiro, esplanada na cobertura, painéis solares em
+  estrutura), piscina (água com reflexos, lajeado, remate, escadas,
+  espreguiçadeiras, chapéus, duche, luzes subaquáticas), estacionamento
+  (marcação, setas, passadeira, letreiros no pavimento, portões, candeeiros,
+  canteiros, carros) e paisagismo (relva aparada, arbustos, sebes, oliveiras).
+- **Abas retiradas (dezembro de 2026):** `#estado`, `#corte` e `#porque-agora`,
+  a pedido do utilizador. Os pontos abaixo sobre essas secções são histórico.
+- Corte com **aba por modelo (1 a 5)** — `#corte` (retirado depois). Os desenhos são gerados de
   `CORTES` no script `/* CORTE POR MODELO */`; o envelope (3 pisos, 12 m,
   subsolo livre) é regulamento confirmado, mas **a distribuição de programa
   por piso de cada modelo é leitura das descrições e está por confirmar**.
@@ -454,9 +513,11 @@ primeiros são de graça e não dependem de ninguém de fora.
    deformada e não assenta no polígono.
 
 2. **KML/KMZ do lote — continua a valer, por outra razão.** O polígono já
-   não é traçado à mão: foi extraído da imagem que o utilizador mediu e dá
-   16.288 m². Mas o site escreve 17.500 m². O KML resolve qual é o bom, e
-   traz a forma com rigor de coordenadas em vez de rigor de pixel.
+   não é traçado à mão: foi extraído da imagem que o utilizador mediu e, à
+   escala adotada (0,60361 m/px), dá os 17.500 m² — a discrepância com os
+   16.288 m² do painel de medição está resolvida (ver "Dados reais"). O KML
+   continua útil porque traz a forma com rigor de coordenadas em vez de rigor
+   de pixel.
 
 3. **Contornos de elevação.** O terreno **não é plano** — 225,18 m no ponto
    mais baixo, 233,41 no mais alto, 8 m de diferença. A maquete modela-o
@@ -503,13 +564,15 @@ direto, o SketchUp e o Sweet Home 3D dão `.obj`/`.dae` e converte-se.
 Só deve existir **um PR aberto de cada vez** — o utilizador pediu isso
 explicitamente. Os PRs #1 e #5 foram fechados por essa razão (o #5 levou nota
 a dizer que o commit `4c85888`, "inclinar o hotel com o movimento do rato",
-continua no branch `claude/mano-slfa79` e nunca foi integrado). Não abrir PRs
-novos: o **#8** atualiza-se sozinho a cada push.
+continua no branch `claude/mano-slfa79` e nunca foi integrado). Em dezembro de
+2026 havia dois abertos, o #7 (`claude/modelo-1-parte-3-jliudo`) e o #8
+(`claude/zen-curie-lr4ixr`), e o trabalho desta fase está no
+`claude/gracious-galileo-0ubnmx`, sem PR. Não abrir PRs sem o utilizador pedir.
 
 ## Fluxo de trabalho
 
-- Commits diretamente para `claude/zen-curie-lr4ixr`, depois `git push`.
-  O PR #8 atualiza-se sozinho a cada push.
+- Commits para o branch de trabalho indicado em "Estado atual", depois
+  `git push`. Nunca forçar o push.
 - Antes de dar como concluída qualquer alteração visual, testar com
   Playwright headless (`/opt/pw-browsers/chromium`, `NODE_PATH=/opt/node22/lib/node_modules`)
   e tirar screenshot — o Google Fonts falha no sandbox por bloqueio de rede e

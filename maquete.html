@@ -225,9 +225,10 @@
      Tudo o que está à volta foi levantado dessa mesma fotografia — mas nada aqui é
      fotografia: o chão é uma malha classificada célula a célula, e os edifícios, o
      complexo desportivo e as árvores são volumes.</p>
-  <p>Os volumes do projeto foram encaixados neste polígono: hotel em L a poente,
-     apartamentos a norte, dez moradias ao longo do limite nascente, piscina e bar ao
-     centro, relvado a sul. Nenhum deles sai do lote.</p>
+  <p>Os volumes do projeto foram encaixados neste polígono: o hotel ao longo do limite
+     poente, na metade sul, com a entrada virada ao estacionamento; os apartamentos no
+     lobo norte; dez moradias ao longo do limite nascente, viradas ao interior; a piscina
+     e o bar ao centro, com o relvado de eventos a sudeste. Nenhum deles sai do lote.</p>
 
   <h3>No lote</h3>
   <div id="legenda"></div>
@@ -444,8 +445,10 @@ var CENTRO_TEX = [TER.x0 + EXT_X/2, TER.z0 + EXT_Z/2];
 var SO_BASE = /(^|[?&])base=1/.test(location.search);
 
 /* ------------------------------------------------------- 3. texturas */
-/* Grão fino no chão, para não ficar liso quando se anda a pé. É a única
-   textura da cena: a envolvente é toda geometria. */
+/* Grão fino no chão, para não ficar liso quando se anda a pé. A envolvente é
+   toda geometria; as texturas abaixo são só de materiais do projeto — relva
+   aparada, lajeado, asfalto, painel solar e reflexos na água —, todas
+   desenhadas em canvas aqui mesmo. Nenhuma é fotografia. */
 function texturaGrao(){
   var S=256, cv=document.createElement('canvas'); cv.width=cv.height=S;
   var g=cv.getContext('2d');
@@ -457,6 +460,82 @@ function texturaGrao(){
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(EXT_X/14, EXT_Z/14);
   return t;
+}
+
+/* Textura desenhada em canvas, a repetir. `rep` é quantas vezes se repete por
+   metro: as chapas e as fitas têm coordenadas de textura em metros. */
+var TEX = {};
+function texturaCanvas(S, desenho, rep, cor){
+  var cv = document.createElement('canvas'); cv.width = cv.height = S;
+  desenho(cv.getContext('2d'), S);
+  var t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(rep, rep);
+  t.anisotropy = 4;
+  if(cor !== false && THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+function texRep(t, r){
+  var c = t.clone(); c.repeat.set(r, r); c.needsUpdate = true; return c;
+}
+function construirTexturas(){
+  // relva aparada: faixas largas de corte alternado e grão fino por cima
+  TEX.relva = texturaCanvas(256, function(g, S){
+    g.fillStyle = '#FFFFFF'; g.fillRect(0,0,S,S);
+    for(var i=0;i<4;i++){ g.fillStyle = i%2 ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.05)'; g.fillRect(0, i*S/4, S, S/4); }
+    for(var k=0;k<3200;k++){
+      g.fillStyle = R()<0.5 ? 'rgba(30,40,10,0.10)' : 'rgba(255,255,230,0.08)';
+      g.fillRect(R()*S, R()*S, 1, 1+R()*3);
+    }
+  }, 1/12);
+  // lajeado de pedra: placas de 60 cm com junta e tom a variar
+  TEX.lajeado = texturaCanvas(256, function(g, S){
+    var n = 8, p = S/n;
+    g.fillStyle = '#9C9483'; g.fillRect(0,0,S,S);
+    for(var i=0;i<n;i++) for(var j=0;j<n;j++){
+      var v = 222 + Math.floor((R()-0.5)*22);
+      g.fillStyle = 'rgb('+v+','+(v-6)+','+(v-20)+')';
+      var o = (j%2) ? p/2 : 0;
+      g.fillRect(((i*p+o)%S)+1.5, j*p+1.5, p-3, p-3);
+      if(o) g.fillRect(-p/2+1.5, j*p+1.5, p-3, p-3);
+    }
+    for(var k=0;k<900;k++){ g.fillStyle = 'rgba(80,70,50,0.06)'; g.fillRect(R()*S, R()*S, 2, 2); }
+  }, 1/4.8);
+  // asfalto: cinzento com grão
+  TEX.asfalto = texturaCanvas(256, function(g, S){
+    g.fillStyle = '#FFFFFF'; g.fillRect(0,0,S,S);
+    for(var k=0;k<7000;k++){
+      var v = Math.floor(150 + R()*105);
+      g.fillStyle = 'rgba('+v+','+v+','+v+',0.35)';
+      g.fillRect(R()*S, R()*S, 1+R()*1.5, 1+R()*1.5);
+    }
+  }, 1/6);
+  // célula fotovoltaica: grelha de células escuras com o fio prateado
+  TEX.painel = texturaCanvas(256, function(g, S){
+    g.fillStyle = '#C9CED4'; g.fillRect(0,0,S,S);
+    var cx = 6, cz = 12, w = S/cx, h = S/cz;
+    for(var i=0;i<cx;i++) for(var j=0;j<cz;j++){
+      g.fillStyle = (i+j)%2 ? '#1A2840' : '#1D2C46';
+      g.fillRect(i*w+1.5, j*h+1.5, w-3, h-3);
+      g.fillStyle = 'rgba(200,210,225,0.25)'; g.fillRect(i*w+1.5, j*h+h/2, w-3, 0.8);
+    }
+    // a moldura de alumínio de cada módulo
+    g.strokeStyle = '#B9BEC4'; g.lineWidth = 3; g.strokeRect(1.5, 1.5, S-3, S-3);
+  }, 1);
+  // reflexos na água: base clara (o material dá a cor) com cáusticas brancas
+  TEX.agua = texturaCanvas(256, function(g, S){
+    g.fillStyle = '#D8D8D8'; g.fillRect(0,0,S,S);
+    for(var k=0;k<170;k++){
+      g.strokeStyle = 'rgba(255,255,255,'+(0.25+R()*0.45).toFixed(2)+')';
+      g.lineWidth = 1 + R()*2;
+      g.beginPath();
+      var x = R()*S, y = R()*S, rx = 6+R()*18, ry = 3+R()*9;
+      g.ellipse(x, y, rx, ry, R()*3.14, 0, Math.PI*2);
+      g.stroke();
+      // repete junto às bordas, para a textura emendar sem costura
+      if(x < 30 || y < 30){ g.beginPath(); g.ellipse(x+(x<30?S:0), y+(y<30?S:0), rx, ry, 0, 0, Math.PI*2); g.stroke(); }
+    }
+  }, 1/5);
 }
 
 /* --------------------------------------------------- 4. cena e luzes */
@@ -472,6 +551,11 @@ var COR = {
   copa:0x4C5E34, copaClara:0x62764A, alcatrao:0x3B3F3C, terra:0x8A7C61,
   telha:0xA85C3C, telhaEsc:0x8E4A2E, ouro:0xB08D3E, metal:0x8E948F
 };
+
+/* Arbustos: verdes escuros e acinzentados, como os maciços do render, e
+   algumas flores. */
+var CORES_ARB  = [0x3F5A2E, 0x4B6634, 0x56703A, 0x6E7B45, 0x7C8A62];
+var CORES_FLOR = [0x8E7AA8, 0xB59BC6, 0xC9B458];
 
 function mat(c,o){
   return new THREE.MeshStandardMaterial(Object.assign({color:c, roughness:0.9, metalness:0.0}, o||{}));
@@ -489,6 +573,46 @@ function construirMateriais(){
   // vidros e janelas acendem à noite
   MAT.vidro.emissive = new THREE.Color(0xFFCB84); MAT.vidro.emissiveIntensity = 0;
   EMISSIVOS.push({m:MAT.vidro, i:1.25});
+
+  /* Materiais do projeto. Os que levam textura só se usam em chapas e fitas
+     (coordenadas em metros) ou em peças de tamanho fixo, como o painel solar:
+     numa caixa esticada a textura esticava com ela. */
+  var relva = texRep(TEX.relva, 1/12); relva.rotation = rad(46.7);
+  MAT.relvaLote   = mat(COR.relva, {map:relva, roughness:0.96});
+  MAT.lajeado     = mat(0xFFFFFF, {map:TEX.lajeado, roughness:0.88});
+  MAT.lajeadoDeck = mat(0xFBF6EC, {map:texRep(TEX.lajeado, 1/3.6), roughness:0.85});
+  MAT.caminho     = mat(0xF2ECDF, {map:texRep(TEX.lajeado, 0.5), roughness:0.9});
+  MAT.asfalto     = mat(0x4A4E4B, {map:texRep(TEX.asfalto, 0.75), roughness:0.95});
+  var painel = TEX.painel.clone(); painel.repeat.set(3,1); painel.needsUpdate = true;
+  MAT.painelTex   = mat(0xFFFFFF, {map:painel, roughness:0.28, metalness:0.35});
+  TEX.agua.repeat.set(4, 2);                       // um padrão a cada 5 m na piscina de 20 × 10
+  MAT.aguaPiscina = mat(0x2FC1C4, {map:TEX.agua, transparent:true, opacity:0.88, roughness:0.05, metalness:0.1});
+  MAT.aguaPiscina.emissive = new THREE.Color(0x39D5CB); MAT.aguaPiscina.emissiveIntensity = 0;
+  EMISSIVOS.push({m:MAT.aguaPiscina, i:0.6});
+  var relvaEv = TEX.relva.clone(); relvaEv.repeat.set(28/12, 20/12); relvaEv.needsUpdate = true;
+  MAT.relvaEventos = mat(0x74994A, {map:relvaEv, roughness:0.95});
+
+  MAT.caixilho    = mat(0x3A3F42, {roughness:0.5, metalness:0.5});
+  MAT.guarda      = mat(0xBFD6DF, {roughness:0.1, metalness:0.1, transparent:true, opacity:0.35});
+  MAT.cobertura   = mat(0xCFC9BA, {roughness:0.95});
+  MAT.pedraClara  = mat(0xE9E3D3, {roughness:0.85});
+  MAT.mosaico     = mat(0x9FD8E0, {roughness:0.4});
+  MAT.madeira     = mat(0xA27A52, {roughness:0.8});
+  MAT.madeiraEsc  = mat(0x6B4A33, {roughness:0.75});
+  MAT.estofo      = mat(0xEFE7D6, {roughness:0.95});
+  MAT.estrutura   = mat(0x5B5348, {roughness:0.6, metalness:0.3});
+  MAT.sebe        = mat(0x4F6238, {roughness:0.95});
+  MAT.relvaJardim = mat(0x7E9A55, {roughness:0.96});
+  MAT.marca       = mat(0xF2F2EE, {roughness:0.7, polygonOffset:true, polygonOffsetFactor:-2, polygonOffsetUnits:-2});
+  MAT.terraCanteiro = mat(0x5E6E3E, {roughness:1});
+  MAT.coberturaBar  = mat(0x3A3E38, {roughness:0.7});
+  // o teto da pala da entrada e as portas de vidro acendem de noite
+  MAT.tetoLuz     = mat(0xF4EEDF, {roughness:0.9});
+  MAT.tetoLuz.emissive = new THREE.Color(0xFFE2B0); MAT.tetoLuz.emissiveIntensity = 0;
+  EMISSIVOS.push({m:MAT.tetoLuz, i:1.1});
+  MAT.vidroPorta  = mat(0x6F8A96, {roughness:0.15, metalness:0.25});
+  MAT.vidroPorta.emissive = new THREE.Color(0xFFD49A); MAT.vidroPorta.emissiveIntensity = 0;
+  EMISSIVOS.push({m:MAT.vidroPorta, i:1.4});
 }
 
 function arrancarRenderer(){
@@ -796,33 +920,114 @@ function construirEstadio(){
 }
 
 /* ================================================== 9. O LOTE E O PROJETO
-   A partir daqui é o projeto: os volumes da Imagem 2, nas posições que
-   js/implantacao.js guarda. Nada aqui é inventado de novo — o que muda em
-   relação à maquete do Modelo 1 é o grau de pormenor. */
+   A partir daqui é o projeto, nas posições que js/implantacao.js guarda.
+   Todas as rotações seguem a convenção do three.js: um volume com rotação r
+   tem o eixo local x em (cos r, −sin r) e o eixo local z em (sin r, cos r).
+   doLocal() e paraLocal() são as duas únicas passagens entre o referencial
+   de um volume e o do mundo — tudo o que se põe à volta de um volume (deck,
+   espreguiçadeiras, jardins, lugares de estacionamento) passa por elas.
+   Ler as rotações ao espelho foi um erro já cometido: o desenho e as
+   verificações deixavam de coincidir e havia volumes fora do lote. */
 var PONTOS = {};       // sítios de interesse, para as vistas predefinidas
 var OBSTACULOS = [];   // troncos e copas, para nenhuma vista abrir com uma árvore à frente
 var FOOTPRINTS = [];   // pegadas dos volumes, para colisão a pé
 var VIA_ACESSO = [];
+var ANIMAR = [];       // pequenas animações por fotograma (a água da piscina)
 
+function doLocal(cx, cz, r, lx, lz){
+  var c = Math.cos(r), s = Math.sin(r);
+  return [cx + lx*c + lz*s, cz - lx*s + lz*c];
+}
+function paraLocal(cx, cz, r, x, z){
+  var dx = x-cx, dz = z-cz, c = Math.cos(r), s = Math.sin(r);
+  return [dx*c - dz*s, dx*s + dz*c];
+}
 function pegada(x,z,w,d,rotDeg,altura){
   FOOTPRINTS.push({x:x, z:z, w:w, d:d, r:rad(rotDeg), h:altura||0});
 }
 function dentroPegada(f, x, z, folga){
-  var dx = x-f.x, dz = z-f.z, c = Math.cos(-f.r), s = Math.sin(-f.r);
-  var lx = dx*c - dz*s, lz = dx*s + dz*c;
-  return Math.abs(lx) < f.w/2+folga && Math.abs(lz) < f.d/2+folga;
+  var l = paraLocal(f.x, f.z, f.r, x, z);
+  return Math.abs(l[0]) < f.w/2+folga && Math.abs(l[1]) < f.d/2+folga;
 }
 
-/* A via interna não é um anel cego a 8 m do limite: onde há edifício, ela
-   contorna-o por dentro, como um arruamento de acesso a sério. O traçado
-   está em js/implantacao.js, para a maquete do Modelo 1 usar o mesmo. */
+/* A via de serviço contorna o lote por fora, a 8 m do limite; onde um volume
+   lhe ficasse por cima, desviava-se. O traçado está em js/implantacao.js. */
 function tracarVia(){
   return IMP.viaDeAcesso(LOTE, FOOTPRINTS, 8, 5.5);
 }
 
+/* Kit de caixas: junta milhares de peças num punhado de InstancedMesh, uma
+   por material. Cada peça é dada no referencial de um volume (centro e
+   rotação) e passa para o mundo aqui. É o que permite caixilhos, guardas,
+   lugares de estacionamento e mobiliário sem a cena arrastar. */
+function Kit(){ this.por = {}; this.ordem = []; }
+Kit.prototype.caixa = function(m, cx, cz, r, lx, y, lz, w, h, d, ry, rx){
+  var p = doLocal(cx, cz, r, lx, lz), k = m.uuid;
+  if(!this.por[k]){ this.por[k] = {m:m, itens:[]}; this.ordem.push(k); }
+  this.por[k].itens.push({x:p[0], y:y, z:p[1], ry:r+(ry||0), rx:rx||0, ordem:'YXZ', sx:w, sy:h, sz:d});
+};
+Kit.prototype.fechar = function(){
+  var geo = new THREE.BoxGeometry(1,1,1), self = this;
+  this.ordem.forEach(function(k){
+    var e = self.por[k];
+    instanciar(geo, e.m, e.itens, {sombra: !e.m.transparent});
+  });
+  this.por = {}; this.ordem = [];
+};
+
+/* Placa com texto desenhado em canvas: o letreiro do hotel, o sinal de
+   estacionamento e as marcas ENTRADA e SAÍDA no pavimento. */
+function placaTexto(txt, w, h, opc){
+  opc = opc || {};
+  var cv = document.createElement('canvas');
+  cv.width = 512; cv.height = Math.max(32, Math.round(512*h/w));
+  var g = cv.getContext('2d');
+  if(opc.fundo){ g.fillStyle = opc.fundo; g.fillRect(0,0,cv.width,cv.height); }
+  g.fillStyle = opc.cor || '#FFFFFF';
+  g.font = (opc.peso || '700') + ' ' + Math.round(cv.height*(opc.corpo||0.7)) + 'px Inter, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(txt, cv.width/2, cv.height*0.54);
+  var t = new THREE.CanvasTexture(cv);
+  if(THREE.SRGBColorSpace) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  var m = new THREE.MeshStandardMaterial({map:t, transparent:!opc.fundo, roughness:0.75,
+            polygonOffset:true, polygonOffsetFactor:-4, polygonOffsetUnits:-4});
+  if(opc.brilho){ m.emissive = new THREE.Color(0xFFFFFF); m.emissiveMap = t; m.emissiveIntensity = 0;
+                  EMISSIVOS.push({m:m, i:opc.brilho}); }
+  return new THREE.Mesh(new THREE.PlaneGeometry(w,h), m);
+}
+/* Texto deitado no pavimento, a ler-se no sentido (vx, vz) de quem conduz. */
+function textoNoChao(txt, x, z, vx, vz, w, h){
+  var p = placaTexto(txt, w, h, {corpo:0.78});
+  p.rotation.order = 'YXZ';
+  p.rotation.y = Math.atan2(-vx, -vz);
+  p.rotation.x = -Math.PI/2;
+  p.position.set(x, 0.135, z);
+  p.receiveShadow = true;
+  scene.add(p);
+}
+
+/* Suaviza um traçado de poucos pontos (Chaikin), para os caminhos curvarem
+   em vez de dobrarem em ângulo. */
+function suavizar(pts, n){
+  for(var k=0;k<(n||2);k++){
+    if(pts.length < 3) return pts;
+    var out = [pts[0]];
+    for(var i=0;i<pts.length-1;i++){
+      var a = pts[i], b = pts[i+1];
+      if(i > 0) out.push([a[0]*0.75+b[0]*0.25, a[1]*0.75+b[1]*0.25]);
+      if(i < pts.length-2) out.push([a[0]*0.25+b[0]*0.75, a[1]*0.25+b[1]*0.75]);
+    }
+    out.push(pts[pts.length-1]);
+    pts = out;
+  }
+  return pts;
+}
+
 function construirLote(){
-  // relvado geral do lote
-  var relva = chapa(LOTE, 0.0, mat(COR.relva, {roughness:0.98}));
+  /* Relvado geral do lote, acima do grão do chão (0,04 m) — à mesma cota que
+     a malha do terreno lutava com ela e via-se às riscas. */
+  var relva = chapa(LOTE, 0.06, SO_BASE ? MAT.relva : MAT.relvaLote);   // sem o projeto, não há relva aparada
   scene.add(relva);
   // contorno a ouro, ligável e desligável
   var pts = LOTE.map(function(p){ return new THREE.Vector3(p[0], 0.55, p[1]); });
@@ -831,137 +1036,257 @@ function construirLote(){
                 new THREE.LineBasicMaterial({color:COR.ouro}));
   linha.name = 'limite';
   scene.add(linha);
-  // e um muro baixo a acompanhar o limite, que é o que lá estaria
+  /* E um muro baixo a acompanhar o limite, que é o que lá estaria — aberto
+     onde a entrada e a saída do estacionamento o atravessam. */
+  var portas = SO_BASE ? [] : [IMP.ACESSO, IMP.ACESSO_SAIDA];
   var muros = [];
   aoLongo(LOTE.concat([LOTE[0]]), 4.0, 0).forEach(function(p){
+    for(var i=0;i<portas.length;i++) if(Math.hypot(p.x-portas[i].x, p.z-portas[i].z) < 5.5) return;
     muros.push({x:p.x, y:0.25, z:p.z, ry:p.ang, sx:0.25, sy:0.5, sz:4.3, cor:0xE0D8C4});
   });
   instanciar(new THREE.BoxGeometry(1,1,1), MAT.branco, muros, {sombra:false});
   return linha;
 }
 
-/* Edifício de 3 pisos: laje branca a marcar cada piso, vão envidraçado
-   recuado, varanda corrida do lado de dentro, platibanda e fotovoltaico
-   na cobertura — a leitura do render. */
-function bloco(spec, opc){
+/* Edifício de 3 pisos, como no render: embasamento em pedra, laje branca a
+   marcar cada piso, pano de vidro recuado com caixilharia, varandas com
+   guarda de vidro e palas entre quartos, platibanda, fotovoltaico em
+   estrutura e casa das máquinas na cobertura. Opções:
+     varandas — +1 (fachada +z local), −1 (fachada −z) ou 0 (as duas);
+     entrada  — {lx, lado, larg, prof}: porta principal com pala;
+     cobertura — esplanada no topo (o PDM permite), do lado −x. */
+function bloco(spec, opc, kit){
   opc = opc || {};
-  var g = new THREE.Group();
   var hP = IMP.H_PISO, w = spec.w, d = spec.d, n = spec.pisos;
-  var lado = opc.interior === undefined ? 1 : opc.interior;
+  var r = rad(spec.rot), cx = spec.x, cz = spec.z;
+  var K = function(m, lx, y, lz, sw, sh, sd, ry, rx){ kit.caixa(m, cx, cz, r, lx, y, lz, sw, sh, sd, ry, rx); };
+  var lados = opc.varandas === 0 ? [1,-1] : (opc.varandas ? [opc.varandas] : []);
+  var ent = opc.entrada;
 
-  var base = caixa(w+1.4, 0.5, d+1.4, MAT.paviment);
-  base.position.y = 0.25; g.add(base);
-
+  K(MAT.pedra, 0, 0.25, 0, w+1.4, 0.5, d+1.4);                       // embasamento
+  var m = Math.max(2, Math.round(w/4.2)), vao = w/m;
   for(var i=0;i<n;i++){
-    var y = 0.5 + i*hP;
-    var v = caixa(w-0.5, hP-1.0, d-0.5, MAT.vidro);
-    v.position.y = y + (hP-1.0)/2; g.add(v);
-    var l = caixa(w, 1.0, d, MAT.laje);
-    l.position.y = y + hP - 0.5; g.add(l);
-    // montantes verticais, a dar ritmo à fachada
-    var passo = 4.2, m = Math.floor(w/passo);
-    for(var k=0;k<=m;k++){
+    var y = 0.5 + i*hP, hv = hP-1.0;
+    K(MAT.vidro, 0, y+hv/2, 0, w-0.7, hv, d-0.7);                       // pano de vidro recuado
+    K(MAT.laje,  0, y+hP-0.5, 0, w, 1.0, d);                            // laje a marcar o piso
+    K(MAT.parede, -(w/2-0.25), y+hv/2, 0, 0.5, hv, d);                  // empenas cheias
+    K(MAT.parede,  (w/2-0.25), y+hv/2, 0, 0.5, hv, d);
+    for(var k=1;k<m;k++){                                               // montantes principais
+      K(MAT.parede, -w/2+k*vao, y+hv/2,  (d/2-0.3), 0.36, hv, 0.42);
+      K(MAT.parede, -w/2+k*vao, y+hv/2, -(d/2-0.3), 0.36, hv, 0.42);
+    }
+    for(var k2=0;k2<m;k2++){                                            // caixilharia de cada vão
+      var xm = -w/2 + (k2+0.5)*vao;
       [1,-1].forEach(function(f){
-        var p = caixa(0.34, hP-1.0, 0.34, MAT.parede);
-        p.position.set(-w/2 + k*(w/m), y+(hP-1.0)/2, f*(d/2-0.2));
-        g.add(p);
+        K(MAT.caixilho, xm, y+hv/2, f*(d/2-0.33), 0.07, hv, 0.06);
+        K(MAT.caixilho, -w/2+(k2+0.5)*vao, y+hv-0.45, f*(d/2-0.33), vao-0.45, 0.06, 0.06);
       });
     }
-    [1,-1].forEach(function(f){
-      var emp = caixa(0.5, hP-1.0, d-0.5, MAT.parede);
-      emp.position.set(f*(w/2-0.25), y+(hP-1.0)/2, 0); g.add(emp);
+    lados.forEach(function(f){
+      if(i === 0 && ent && ent.lado === f) return;                      // no térreo da entrada não há varanda
+      K(MAT.laje, 0, y+0.12, f*(d/2+0.95), w-1.0, 0.24, 1.9);              // laje da varanda
+      K(MAT.guarda, 0, y+0.78, f*(d/2+1.86), w-1.0, 1.05, 0.05);           // guarda de vidro
+      K(MAT.caixilho, 0, y+1.33, f*(d/2+1.86), w-1.0, 0.05, 0.08);         // corrimão
+      for(var k3=1;k3<m;k3++){                                             // palas entre quartos
+        K(MAT.parede, -w/2+k3*vao, y+hv/2, f*(d/2+0.95), 0.16, hv, 1.9);
+      }
     });
-    if(opc.varandas){
-      var vl = caixa(w-1.0, 0.24, 2.1, MAT.laje);
-      vl.position.set(0, y+0.12, lado*(d/2+1.05)); g.add(vl);
-      var guarda = caixa(w-1.0, 1.05, 0.08, mat(0xBFD6DF,{transparent:true, opacity:0.4, roughness:0.15}));
-      guarda.position.set(0, y+0.75, lado*(d/2+2.05)); g.add(guarda);
+  }
+  var topo = 0.5 + n*hP, e = 0.45, hp = 1.15;
+  K(MAT.cobertura, 0, topo+0.04, 0, w-2*e, 0.08, d-2*e);               // tela da cobertura
+  K(MAT.parede, 0, topo+hp/2,  (d-e)/2, w, hp, e);                     // platibanda
+  K(MAT.parede, 0, topo+hp/2, -(d-e)/2, w, hp, e);
+  K(MAT.parede,  (w-e)/2, topo+hp/2, 0, e, hp, d-2*e);
+  K(MAT.parede, -(w-e)/2, topo+hp/2, 0, e, hp, d-2*e);
+  K(MAT.caixilho, 0, topo+hp+0.03,  (d-e)/2, w+0.04, 0.06, e+0.06);    // capeamento metálico
+  K(MAT.caixilho, 0, topo+hp+0.03, -(d-e)/2, w+0.04, 0.06, e+0.06);
+
+  // casa das máquinas e caixa do elevador
+  var grande = w >= 30;
+  var maqX = grande ? w/2-7.5 : 0, maqZ = grande ? 0 : -(d/2-3.6);
+  var maqW = Math.min(9, w*0.45), maqD = Math.min(5, d*0.4);
+  K(MAT.paredeQ, maqX, topo+1.25, maqZ, maqW, 2.5, maqD);
+  K(MAT.laje, maqX, topo+2.54, maqZ, maqW+0.3, 0.1, maqD+0.3);                 // capeamento claro, como no render
+  // esplanada na cobertura, no topo −x
+  var esp = opc.cobertura ? [-w/2+e, -w/2+13] : null;
+  if(esp){
+    var ex0 = esp[0], ex1 = esp[1], exm = (ex0+ex1)/2, el = ex1-ex0, ed = d-2*e;
+    K(MAT.madeira, exm, topo+0.12, 0, el, 0.1, ed);
+    K(MAT.guarda, exm, topo+hp+0.5, (d-e)/2, el, 0.9, 0.05);
+    K(MAT.guarda, exm, topo+hp+0.5, -(d-e)/2, el, 0.9, 0.05);
+    K(MAT.guarda, ex0+0.05, topo+hp+0.5, 0, 0.05, 0.9, ed);
+    [[ex0+1.2, ed/2-1.2],[ex0+1.2,-(ed/2-1.2)],[ex1-1.2, ed/2-1.2],[ex1-1.2,-(ed/2-1.2)]].forEach(function(p){
+      K(MAT.parede, p[0], topo+1.45, p[1], 0.22, 2.7, 0.22);
+    });
+    for(var rp=0; rp<=Math.floor((el-2.4)/0.7); rp++)
+      K(MAT.madeiraEsc, ex0+1.2+rp*0.7, topo+2.85, 0, 0.1, 0.12, ed-2.0);
+    K(MAT.parede, exm, topo+2.76, ed/2-1.2, el-2.0, 0.16, 0.18);
+    K(MAT.parede, exm, topo+2.76, -(ed/2-1.2), el-2.0, 0.16, 0.18);
+    for(var mt=0; mt<3; mt++){                                          // mesas e cadeiras
+      var mxp = ex0 + 2.6 + mt*3.4;
+      [-2.2, 2.2].forEach(function(mzp){
+        K(MAT.madeiraEsc, mxp, topo+0.88, mzp, 0.9, 0.06, 0.9);
+        K(MAT.metal, mxp, topo+0.52, mzp, 0.08, 0.7, 0.08);
+        K(MAT.estofo, mxp-0.8, topo+0.58, mzp, 0.48, 0.12, 0.48);
+        K(MAT.estofo, mxp+0.8, topo+0.58, mzp, 0.48, 0.12, 0.48);
+      });
+    }
+    [ed/2-0.7, -(ed/2-0.7)].forEach(function(vz){                       // floreiras
+      K(MAT.paredeQ, ex1-0.7, topo+0.45, vz, 1.0, 0.7, 1.0);
+      K(MAT.sebe, ex1-0.7, topo+1.0, vz, 0.9, 0.5, 0.9);
+    });
+  }
+  /* Fotovoltaico em fiadas, inclinado 16° para sul. Cada edifício está
+     rodado de outra maneira: escolhe-se o eixo local que aponta mais para
+     sul (+z do mundo) e inclinam-se os painéis para esse lado. Painel de
+     3,3 × 2,0 m (três módulos lado a lado), em estrutura de alumínio. */
+  var pw = 3.3, pd = 2.0, zona = [-w/2+2.6, w/2-2.6];
+  if(esp) zona[0] = esp[1] + 1.5;
+  var sulZ = Math.cos(r), sulX = -Math.sin(r);          // quanto cada eixo local aponta a sul
+  var fiadasEmX = Math.abs(sulZ) >= Math.abs(sulX);     // painéis virados a ±z, fiadas ao longo de x
+  var sgn = fiadasEmX ? (sulZ > 0 ? 1 : -1) : (sulX > 0 ? 1 : -1);
+  var ax = fiadasEmX ? pw : pd, az = fiadasEmX ? pd : pw;
+  var gx = fiadasEmX ? 0.7 : 1.1, gz = fiadasEmX ? 1.1 : 0.7;
+  var nx = Math.floor((zona[1]-zona[0]+gx)/(ax+gx));
+  var nzp = Math.max(1, Math.floor((d-2.6+gz)/(az+gz)));
+  var yP = topo+0.66, hBaixo = 0.316, hAlto = 0.844;     // bordo baixo do lado do sol
+  for(var a=0;a<nx;a++) for(var b=0;b<nzp;b++){
+    var px = (zona[0]+zona[1])/2 + (a-(nx-1)/2)*(ax+gx);
+    var pz = (b-(nzp-1)/2)*(az+gz);
+    if(Math.abs(px-maqX) < maqW/2+ax/2+0.6 && Math.abs(pz-maqZ) < maqD/2+az/2+0.6) continue;
+    // quatro prumos por painel — dois baixos do lado do sol, dois altos atrás
+    if(fiadasEmX){
+      K(MAT.painelTex, px, yP, pz, pw, 0.07, pd, 0, sgn*rad(16));
+      [-1,1].forEach(function(k){
+        K(MAT.metal, px+k*(pw/2-0.35), topo+0.08+hBaixo/2, pz+sgn*0.92, 0.06, hBaixo, 0.06);
+        K(MAT.metal, px+k*(pw/2-0.35), topo+0.08+hAlto/2,  pz-sgn*0.92, 0.06, hAlto, 0.06);
+      });
+    } else {
+      // rodado 90°: o comprimento do painel fica ao longo de z e inclina para ±x
+      K(MAT.painelTex, px, yP, pz, pw, 0.07, pd, Math.PI/2, sgn*rad(16));
+      [-1,1].forEach(function(k){
+        K(MAT.metal, px+sgn*0.92, topo+0.08+hBaixo/2, pz+k*(pw/2-0.35), 0.06, hBaixo, 0.06);
+        K(MAT.metal, px-sgn*0.92, topo+0.08+hAlto/2,  pz+k*(pw/2-0.35), 0.06, hAlto, 0.06);
+      });
     }
   }
-  var topo = 0.5 + n*hP;
-  var e = 0.45, hp = 1.15;
-  [[0,(d-e)/2],[0,-(d-e)/2]].forEach(function(o){
-    var p = caixa(w,hp,e,MAT.parede); p.position.set(o[0],topo+hp/2,o[1]); g.add(p); });
-  [[(w-e)/2,0],[-(w-e)/2,0]].forEach(function(o){
-    var p = caixa(e,hp,d-e*2,MAT.parede); p.position.set(o[0],topo+hp/2,o[1]); g.add(p); });
 
-  // fotovoltaico
-  var pw=3.3, pd=2.0, mx=Math.floor((w-7)/(pw+0.7)), mz=Math.max(1,Math.floor((d-6)/(pd+0.7)));
-  var paineis = [];
-  for(var a=0;a<mx;a++) for(var b=0;b<mz;b++){
-    paineis.push({x:(a-(mx-1)/2)*(pw+0.7), y:topo+0.6, z:(b-(mz-1)/2)*(pd+0.7), rx:rad(-16)});
-  }
-  if(paineis.length){
-    var pm = new THREE.InstancedMesh(new THREE.BoxGeometry(pw,0.25,pd), MAT.painel, paineis.length);
-    var o3 = new THREE.Object3D();
-    paineis.forEach(function(p,i){
-      o3.position.set(p.x,p.y,p.z); o3.rotation.set(p.rx,0,0); o3.updateMatrix();
-      pm.setMatrixAt(i, o3.matrix);
+  // entrada principal: pala, portas de vidro e o teto da pala que acende
+  if(ent){
+    var f = ent.lado, larg = ent.larg || 14, prof = ent.prof || 9, ex = ent.lx || 0;
+    var zc = f*(d/2 + prof/2);
+    K(MAT.laje, ex, 4.35, zc, larg, 0.45, prof);
+    K(MAT.tetoLuz, ex, 4.1, zc, larg-0.8, 0.04, prof-0.8);
+    K(MAT.caixilho, ex, 4.6, f*(d/2+prof-0.02), larg+0.04, 0.08, 0.06);
+    if(prof > 6){
+      // a pala grande fica suspensa da fachada por tirantes, sem pilares: a faixa
+      // de largada passa por baixo dela e os pilares ficavam no caminho dos carros
+      var yF = 0.5 + hP + 3.3, zF = d/2, zP = d/2 + prof - 0.35, yP = 4.62;
+      var ang = Math.atan2(yF - yP, zP - zF), comp = Math.hypot(yF - yP, zP - zF);
+      [-1,1].forEach(function(s){
+        var lxT = ex + s*vao;                                             // a meio de um vão, entre palas
+        K(MAT.caixilho, lxT, (yF+yP)/2, f*(zF+zP)/2, 0.07, 0.07, comp, 0, f*ang);
+        K(MAT.caixilho, lxT, yF, f*(zF+0.06), 0.3, 0.3, 0.12);                  // chapa de fixação na laje
+      });
+    } else {
+      [-1,1].forEach(function(s){
+        K(MAT.parede, ex+s*(larg/2-0.6), 2.1, f*(d/2+prof-0.6), 0.36, 4.2, 0.36);
+      });
+    }
+    K(MAT.vidroPorta, ex, 0.5+1.45, f*(d/2-0.28), Math.min(7,larg-3), 2.9, 0.1);
+    K(MAT.caixilho, ex, 0.5+2.95, f*(d/2-0.24), Math.min(7,larg-3)+0.3, 0.14, 0.14);
+    [-1,0,1].forEach(function(s){
+      K(MAT.caixilho, ex+s*Math.min(7,larg-3)/4, 0.5+1.45, f*(d/2-0.22), 0.07, 2.9, 0.07);
     });
-    pm.instanceMatrix.needsUpdate = true; pm.castShadow = true; pm.frustumCulled = false;
-    g.add(pm);
-  }
-  // casa das máquinas na cobertura
-  var tec = caixa(Math.min(9,w*0.2), 2.4, Math.min(5,d*0.45), MAT.paredeQ);
-  tec.position.set(w*0.24, topo+1.2, 0); g.add(tec);
-
-  if(opc.entrada){
-    var pala = caixa(13, 0.4, 7, MAT.laje);
-    pala.position.set(-w/2+9, 4.0, -lado*(d/2+3.0)); g.add(pala);
-    [-5,5].forEach(function(o){
-      var pil = caixa(0.4,3.8,0.4,MAT.parede);
-      pil.position.set(-w/2+9+o, 2.0, -lado*(d/2+5.6)); g.add(pil);
+    // floreiras a ladear a porta
+    [-1,1].forEach(function(s){
+      K(MAT.paredeQ, ex+s*(Math.min(7,larg-3)/2+1.4), 0.75, f*(d/2+0.9), 1.6, 0.5, 0.9);
+      K(MAT.sebe, ex+s*(Math.min(7,larg-3)/2+1.4), 1.15, f*(d/2+0.9), 1.4, 0.45, 0.75);
     });
+    if(ent.letreiro){
+      // letras em latão, de pé sobre o bordo da pala; acendem de noite
+      var pl = placaTexto(ent.letreiro, 4.4, 1.0, {cor:'#C9A55A', peso:'600', corpo:0.74, brilho:0.8});
+      var q = doLocal(cx, cz, r, ex, f*(d/2+prof-0.25));
+      pl.position.set(q[0], 4.575+0.5, q[1]);
+      pl.rotation.y = r + (f > 0 ? 0 : Math.PI);
+      pl.material.side = THREE.DoubleSide;
+      scene.add(pl);
+    }
   }
-  g.position.set(spec.x, 0, spec.z);
-  g.rotation.y = rad(spec.rot);
-  scene.add(g);
-  pegada(spec.x, spec.z, w+1.4, d+1.4, spec.rot, topo+hp);
-  return {grupo:g, topo:topo};
+  pegada(cx, cz, w+1.4, d+1.4, spec.rot, topo+hp);
+  return {topo:topo};
 }
 
-/* Moradia: dois pisos, terraço de cobertura com jacuzzi e pérgula, virada
-   ao interior do lote. */
-function moradia(x, z, rotDeg){
-  var g = new THREE.Group();
-  var w = IMP.CASA_W, d = IMP.CASA_D, h = IMP.CASA_H_PISO;
-  var base = caixa(w+1.6, 0.4, d+1.6, MAT.paviment); base.position.y=0.2; g.add(base);
-  for(var i=0;i<IMP.CASA_PISOS;i++){
-    var y = 0.4 + i*h;
-    var v = caixa(w-0.6, h-0.9, d-0.6, MAT.vidro); v.position.y = y+(h-0.9)/2; g.add(v);
-    var l = caixa(w, 0.9, d, MAT.parede);          l.position.y = y+h-0.45;    g.add(l);
-    // empenas cheias, para não ser uma caixa de vidro
-    [1,-1].forEach(function(f){
-      var p = caixa(0.45, h-0.9, d-0.6, MAT.parede);
-      p.position.set(f*(w/2-0.22), y+(h-0.9)/2, 0); g.add(p);
+/* Moradia como no render: um cubo branco de dois pisos com a frente
+   envidraçada, recuada dentro da moldura, virada ao interior do lote (+z
+   local) — terraço de madeira e jardim à frente, sebes a separar as
+   vizinhas, costas cheias para a estrada. Na cobertura, o jacuzzi no canto
+   de trás, espreguiçadeiras e a pérgula à frente. */
+function moradia(x, z, rotDeg, idx, kit){
+  var w = IMP.CASA_W, d = IMP.CASA_D, h = IMP.CASA_H_PISO, np = IMP.CASA_PISOS;
+  var r = rad(rotDeg);
+  var K = function(m, lx, y, lz, sw, sh, sd, ry, rx){ kit.caixa(m, x, z, r, lx, y, lz, sw, sh, sd, ry, rx); };
+  var topo = 0.4 + np*h, rec = 1.3, viz = w/2 + 1.81;     // viz: a meio do intervalo entre vizinhas
+  K(MAT.pedra, 0, 0.2, 0, w+0.6, 0.4, d+0.6);                                // embasamento
+  for(var p=0;p<np;p++){
+    var y = 0.4 + p*h, hv = h-0.45;
+    K(MAT.parede, -(w/2-0.2), y+hv/2, 0, 0.4, hv, d);                        // moldura: paredes laterais
+    K(MAT.parede,  (w/2-0.2), y+hv/2, 0, 0.4, hv, d);
+    K(MAT.parede, 0, y+h-0.225, 0, w, 0.45, d);                              // laje
+    K(MAT.parede, 0, y+hv/2, -(d/2-0.2), w-0.8, hv, 0.4);                    // costas cheias
+    K(MAT.vidro, w/2-1.6, y+hv/2+0.15, -(d/2-0.18), 0.7, hv-1.1, 0.4);       // rasgo estreito nas costas
+    K(MAT.vidro, 0, y+hv/2, d/2-rec, w-0.8, hv, 0.1);                        // frente envidraçada
+    [-w/4, 0, w/4].forEach(function(cxl){
+      K(MAT.caixilho, cxl, y+hv/2, d/2-rec+0.07, 0.07, hv, 0.06);
     });
+    K(MAT.caixilho, 0, y+hv-0.32, d/2-rec+0.07, w-0.8, 0.06, 0.06);
+    if(p > 0){                                                               // guarda de vidro no piso de cima
+      K(MAT.guarda, 0, y+0.55, d/2-0.12, w-0.8, 1.0, 0.04);
+      K(MAT.caixilho, 0, y+1.07, d/2-0.12, w-0.8, 0.05, 0.07);
+    }
   }
-  var topo = 0.4 + IMP.CASA_PISOS*h;
-  [[0,(d-0.4)/2],[0,-(d-0.4)/2]].forEach(function(o){
-    var p = caixa(w,1.0,0.4,MAT.parede); p.position.set(o[0],topo+0.5,o[1]); g.add(p); });
-  [[(w-0.4)/2,0],[-(w-0.4)/2,0]].forEach(function(o){
-    var p = caixa(0.4,1.0,d-0.8,MAT.parede); p.position.set(o[0],topo+0.5,o[1]); g.add(p); });
-
-  var jac = caixa(2.8,0.75,2.8, MAT.agua);
-  jac.position.set(0, topo+0.45, -d/2+2.6); g.add(jac);
-  var deckTopo = caixa(w-1.2, 0.12, 4.2, MAT.deck);
-  deckTopo.position.set(0, topo+0.12, -d/2+5.6); g.add(deckTopo);
-  // pérgula
-  var perg = caixa(w-1.6, 0.16, 3.0, MAT.parede);
-  perg.position.set(0, topo+2.5, d/2-2.4); g.add(perg);
-  [-1,1].forEach(function(f){
-    var pil = caixa(0.18,2.4,0.18,MAT.parede);
-    pil.position.set(f*(w/2-1.0), topo+1.3, d/2-2.4); g.add(pil);
+  K(MAT.madeiraEsc, w/2-1.45, 0.4+1.15, d/2-rec+0.1, 1.05, 2.3, 0.08);       // porta de entrada
+  K(MAT.metal, w/2-1.05, 0.4+1.1, d/2-rec+0.16, 0.04, 0.5, 0.04);           // puxador
+  // cobertura: platibanda, deck, jacuzzi no canto de trás, pérgula e espreguiçadeiras
+  K(MAT.parede, 0, topo+0.45, d/2-0.2, w, 0.9, 0.4);
+  K(MAT.parede, 0, topo+0.45, -(d/2-0.2), w, 0.9, 0.4);
+  K(MAT.parede,  w/2-0.2, topo+0.45, 0, 0.4, 0.9, d-0.8);
+  K(MAT.parede, -(w/2-0.2), topo+0.45, 0, 0.4, 0.9, d-0.8);
+  K(MAT.madeira, 0, topo+0.06, 0.4, w-0.8, 0.1, d-1.6);
+  var jx = (idx%2 ? -1 : 1)*(w/2-1.9), jz = -(d/2-1.9);
+  K(MAT.parede, jx, topo+0.42, jz, 2.8, 0.75, 2.8);
+  K(MAT.agua,   jx, topo+0.8, jz, 2.3, 0.05, 2.3);
+  [[w/2-0.75, d/2-0.75],[-(w/2-0.75), d/2-0.75],[w/2-0.75, 0.6],[-(w/2-0.75), 0.6]].forEach(function(q){
+    K(MAT.parede, q[0], topo+1.3, q[1], 0.18, 2.6, 0.18);
   });
-  // terraço térreo virado ao interior (−z local)
-  var ter = caixa(w+1.0, 0.16, 3.4, MAT.deck);
-  ter.position.set(0, 0.46, -d/2-1.7); g.add(ter);
-
-  g.position.set(x,0,z);
-  g.rotation.y = rad(rotDeg);
-  scene.add(g);
-  pegada(x, z, w+1.6, d+1.6, rotDeg, topo+1);
-  return g;
+  K(MAT.parede, 0, topo+2.5, d/2-0.75, w-1.3, 0.16, 0.18);                    // vigas da pérgula
+  K(MAT.parede, 0, topo+2.5, 0.6, w-1.3, 0.16, 0.18);
+  for(var s=0;s<9;s++) K(MAT.madeira, -(w/2-0.75)+s*(w-1.5)/8, topo+2.64, (d/2-0.75+0.6)/2, 0.09, 0.12, d/2-0.75-0.6+0.4);
+  [-1.3, 1.3].forEach(function(lx){
+    K(MAT.estrutura, lx, topo+0.3, 2.9, 0.72, 0.18, 1.9);
+    K(MAT.estofo, lx, topo+0.42, 2.75, 0.68, 0.07, 1.4);
+    K(MAT.estofo, lx, topo+0.62, 3.75, 0.68, 0.07, 0.7, 0, rad(-38));
+  });
+  // terraço térreo de madeira e jardim à frente, até ao caminho
+  K(MAT.madeira, 0, 0.47, d/2+1.5, w, 0.14, 3.0);
+  K(MAT.relvaJardim, 0, 0.1, d/2+4.2, 2*viz, 0.08, 2.4);
+  [-1.6, 0.2].forEach(function(lx){
+    K(MAT.estrutura, lx, 0.72, d/2+1.6, 0.72, 0.18, 1.9);
+    K(MAT.estofo, lx, 0.84, d/2+1.75, 0.68, 0.07, 1.4);
+    K(MAT.estofo, lx, 1.04, d/2+0.75, 0.68, 0.07, 0.7, 0, rad(38));
+  });
+  K(MAT.madeiraEsc, 2.6, 0.95, d/2+1.6, 0.8, 0.06, 0.8);                    // mesa de apoio
+  K(MAT.metal, 2.6, 0.75, d/2+1.6, 0.06, 0.4, 0.06);
+  // passadeiras do portão ao terraço
+  [3.7, 4.7].forEach(function(lz){ K(MAT.pedraClara, 0, 0.16, d/2+lz, 1.0, 0.06, 0.6); });
+  // sebe baixa à frente do jardim, com portão ao meio
+  var meia = viz - 0.65;
+  K(MAT.sebe, -(0.65+meia/2), 0.5, d/2+5.15, meia, 0.85, 0.45);
+  K(MAT.sebe,  (0.65+meia/2), 0.5, d/2+5.15, meia, 0.85, 0.45);
+  // sebe alta entre vizinhas, das costas ao fim do jardim
+  K(MAT.sebe, viz, 0.85, 2.7, 0.75, 1.6, d+5.4);
+  if(idx === 0) K(MAT.sebe, -viz, 0.85, 2.7, 0.75, 1.6, d+5.4);
+  pegada(x, z, w+0.6, d+0.6, rotDeg, topo+1);
 }
 
 /* Junta várias geometrias numa só — uma palmeira inteira passa a ser um
@@ -1016,180 +1341,409 @@ function geoCoroaPalmeira(){
 
 /* --------------------------------------------- 10. montar o projeto */
 function construirProjeto(){
-  var palmeiras=[], sebes=[], balizas=[], candeeiros=[], globos=[];
-  var espreg=[], sombras=[], carros=[], tectos=[];
+  var kit = new Kit();
+  var palmeiras=[], sebes=[], balizas=[], candeeiros=[], globos=[], cabecas=[];
+  var sombras=[], carros=[], cabines=[], tetos=[], rodas=[];
+  var troncos=[], copas=[], arbustos=[], luzesAgua=[];
+  var A = IMP.HOTEL_A, HB = IMP.HOTEL_B, AP = IMP.APART, PQ = IMP.PARQUE;
 
-  var hotelA = bloco(IMP.HOTEL_A, {interior:-1, varandas:true, entrada:true});
-  var hotelB = bloco(IMP.HOTEL_B, {interior:-1, varandas:true});
-  var apart  = bloco(IMP.APART,   {interior: 1, varandas:true});
-  IMP.CASAS.forEach(function(c){ moradia(c[0], c[1], IMP.CASA_ROT_VOL); });
+  /* --- edifícios --- */
+  bloco(A,  {varandas:0, entrada:{lx:0, lado:1, larg:14, prof:9, letreiro:'HOTEL'}, cobertura:true}, kit);
+  bloco(HB, {varandas:-1, entrada:{lx:0, lado:1, larg:8, prof:4.5}}, kit);
+  bloco(AP, {varandas:0, entrada:{lx:10, lado:-1, larg:8, prof:4.5}}, kit);
+  IMP.CASAS.forEach(function(c, i){ moradia(c[0], c[1], IMP.CASA_ROT, i, kit); });
 
-  /* --- piscina, deck e bar, ao centro --- */
-  var D = IMP.DECK, P = IMP.PISCINA, B = IMP.BAR;
-  /* O deck, o tanque e tudo o que os rodeia acompanham a rotação da
-     implantação: no lote real nada está alinhado com os eixos. */
-  var pr = rad(P.rot), pc = Math.cos(pr), ps = Math.sin(pr);
-  var noDeck = function(lx,lz){ return [P.x + lx*pc - lz*ps, P.z + lx*ps + lz*pc]; };
-
-  var deck = caixa(D.w, 0.4, D.d, MAT.deck);
-  deck.position.set(D.x, 0.2, D.z); deck.rotation.y = rad(D.rot); scene.add(deck);
+  /* --- piscina, deck e bar: a composição de sempre, rodada 180°. O bar
+     ficou do lado das moradias e liga ao caminho delas. --- */
+  var D = IMP.DECK, P = IMP.PISCINA, B = IMP.BAR, rD = rad(D.rot);
+  var noDeck = function(lx,lz){ return doLocal(D.x, D.z, rD, lx, lz); };
+  var KD = function(m, lx, y, lz, w, h, d, ry, rx){ kit.caixa(m, D.x, D.z, rD, lx, y, lz, w, h, d, ry, rx); };
+  var cantos = function(cx, cz, r, w, d){
+    return [doLocal(cx,cz,r, w/2, d/2), doLocal(cx,cz,r, w/2,-d/2), doLocal(cx,cz,r,-w/2,-d/2), doLocal(cx,cz,r,-w/2, d/2)];
+  };
+  var topoDeck = chapa(cantos(D.x, D.z, rD, D.w, D.d), 0.4, MAT.lajeadoDeck, cantos(D.x, D.z, rD, P.w+1.2, P.d+1.2));
+  topoDeck.castShadow = false; scene.add(topoDeck);
+  KD(MAT.pedra, 0, 0.2,  D.d/2-0.15, D.w, 0.4, 0.3);
+  KD(MAT.pedra, 0, 0.2, -(D.d/2-0.15), D.w, 0.4, 0.3);
+  KD(MAT.pedra,  D.w/2-0.15, 0.2, 0, 0.3, 0.4, D.d-0.6);
+  KD(MAT.pedra, -(D.w/2-0.15), 0.2, 0, 0.3, 0.4, D.d-0.6);
   pegada(D.x, D.z, D.w, D.d, D.rot, 0);
-
-  // remate em quatro peças à volta do tanque — em caixa inteira tapava a água
-  [[P.w+2.4,1.2,0,P.d/2+0.6],[P.w+2.4,1.2,0,-P.d/2-0.6],
-   [1.2,P.d,P.w/2+0.6,0],[1.2,P.d,-P.w/2-0.6,0]].forEach(function(b){
-    var m = caixa(b[0], 0.5, b[1], MAT.pedra);
-    var q = noDeck(b[2], b[3]);
-    m.position.set(q[0], 0.45, q[1]); m.rotation.y = pr; scene.add(m);
+  // capeamento em pedra clara à volta do tanque — um anel só, a água fica inteira
+  KD(MAT.pedraClara, 0, 0.44,  P.d/2+0.3, P.w+1.2, 0.1, 0.6);
+  KD(MAT.pedraClara, 0, 0.44, -(P.d/2+0.3), P.w+1.2, 0.1, 0.6);
+  KD(MAT.pedraClara,  P.w/2+0.3, 0.44, 0, 0.6, 0.1, P.d);
+  KD(MAT.pedraClara, -(P.w/2+0.3), 0.44, 0, 0.6, 0.1, P.d);
+  // tanque em mosaico claro e a água por cima, com reflexos a mexer
+  KD(MAT.mosaico, 0, 0.1, 0, P.w, 0.06, P.d);
+  KD(MAT.mosaico, 0, 0.27,  P.d/2-0.05, P.w, 0.3, 0.1);
+  KD(MAT.mosaico, 0, 0.27, -(P.d/2-0.05), P.w, 0.3, 0.1);
+  KD(MAT.mosaico,  P.w/2-0.05, 0.27, 0, 0.1, 0.3, P.d);
+  KD(MAT.mosaico, -(P.w/2-0.05), 0.27, 0, 0.1, 0.3, P.d);
+  var gAgua = new THREE.PlaneGeometry(P.w-0.1, P.d-0.1); gAgua.rotateX(-Math.PI/2);
+  var agua = new THREE.Mesh(gAgua, MAT.aguaPiscina);
+  agua.position.set(P.x, 0.34, P.z); agua.rotation.y = rD; agua.receiveShadow = true;
+  scene.add(agua);
+  ANIMAR.push(function(dt){ TEX.agua.offset.x += dt*0.010; TEX.agua.offset.y += dt*0.006; });
+  // escadas de aço inox em dois cantos e luzes subaquáticas (só de noite)
+  [[P.w/2-1.6, 1],[-(P.w/2-1.6), -1]].forEach(function(q){
+    [-0.3, 0.3].forEach(function(o){
+      KD(MAT.metal, q[0]+o, 0.75, q[1]*(P.d/2+0.05), 0.05, 0.75, 0.05);
+      KD(MAT.metal, q[0]+o, 1.1, q[1]*(P.d/2-0.12), 0.05, 0.05, 0.35);
+    });
   });
-  var tanque = caixa(P.w, 1.6, P.d, mat(0x2C6C86,{roughness:0.5}));
-  tanque.position.set(P.x, -0.4, P.z); tanque.rotation.y = pr; scene.add(tanque);
-  var agua = caixa(P.w-0.5, 1.5, P.d-0.5, MAT.agua);
-  agua.position.set(P.x, -0.25, P.z); agua.rotation.y = pr; scene.add(agua);
-  MAT.agua.emissive = new THREE.Color(0x39D5CB); MAT.agua.emissiveIntensity = 0;
-  EMISSIVOS.push({m:MAT.agua, i:0.75});
+  for(var lu=-2; lu<=2; lu++){
+    [1,-1].forEach(function(f){
+      var q = noDeck(lu*4.0, f*(P.d/2-0.12));
+      luzesAgua.push({x:q[0], y:0.24, z:q[1], ry:rD, sx:0.45, sy:0.12, sz:0.05});
+    });
+  }
   var luzPiscina = new THREE.PointLight(0x62C8EE, 0, 46, 2);
   luzPiscina.position.set(P.x, 2.2, P.z);
   scene.add(luzPiscina); LUZES_NOITE.push(luzPiscina);
 
-  // bar de apoio, cobertura escura como no render
-  var bar = new THREE.Group();
-  var corpo = caixa(B.w, 3.3, B.d, MAT.vidro); corpo.position.y = 1.65; bar.add(corpo);
-  var cob = caixa(B.w+2.6, 0.5, B.d+2.6, mat(0x3A3E38)); cob.position.y = 3.55; bar.add(cob);
-  var terraco = caixa(B.w+7, 0.18, B.d+3, MAT.deck); terraco.position.set(-B.w/2-2.5, 0.5, 0); bar.add(terraco);
-  bar.position.set(B.x, 0.4, B.z); bar.rotation.y = rad(B.rot); scene.add(bar);
-  pegada(B.x, B.z, B.w+2.6, B.d+2.6, B.rot, 4);
-
-  // espreguiçadeiras e chapéus à volta do tanque
-  for(var i=0;i<11;i++){
+  // espreguiçadeiras aos pares ao longo dos dois lados maiores, com mesa e chapéu
+  for(var i=0;i<8;i++){
     [1,-1].forEach(function(f){
-      var q  = noDeck((i-5)*2.6, f*(P.d/2+3.1));
-      var q2 = noDeck((i-5)*2.6, f*(P.d/2+3.1-0.72));
-      espreg.push({x:q[0], y:0.52, z:q[1], ry:pr+(f>0?0:Math.PI), sx:0.72, sy:0.24, sz:2.0});
-      tectos.push({x:q2[0], y:0.74, z:q2[1], ry:pr+(f>0?0:Math.PI), rx:rad(-32),
-                   ordem:'YXZ', sx:0.72, sy:0.2, sz:0.9});
-      if(i%3===1){
-        var q3 = noDeck((i-5)*2.6+1.3, f*(P.d/2+4.6));
-        sombras.push({x:q3[0], y:0.5, z:q3[1]});
+      var lx = -8.75 + i*2.5;
+      KD(MAT.estrutura, lx, 0.58, f*7.1, 0.74, 0.16, 2.0);
+      KD(MAT.estofo, lx, 0.7, f*6.95, 0.7, 0.08, 1.45);
+      KD(MAT.estofo, lx, 0.92, f*7.95, 0.7, 0.08, 0.72, 0, f*rad(-40));
+      if(i%2===0){
+        KD(MAT.madeiraEsc, lx+1.25, 0.68, f*7.6, 0.5, 0.05, 0.5);
+        KD(MAT.metal, lx+1.25, 0.53, f*7.6, 0.05, 0.28, 0.05);
+      } else {
+        var q3 = noDeck(lx+1.25, f*8.6);
+        sombras.push({x:q3[0], y:0.4, z:q3[1]});
       }
     });
   }
+  // duche exterior junto ao canto do lado do hotel
+  KD(MAT.metal, P.w/2+3.2, 1.55, P.d/2+2.6, 0.08, 2.3, 0.08);
+  KD(MAT.metal, P.w/2+3.2, 2.7, P.d/2+2.35, 0.08, 0.06, 0.5);
+  KD(MAT.pedraClara, P.w/2+3.2, 0.42, P.d/2+2.5, 1.1, 0.04, 1.1);
 
-  /* --- relvado de eventos --- */
-  var RL = IMP.RELVADO;
+  // o bar: base em pedra, corpo de vidro, cobertura escura com beiral, balcão virado à piscina
+  var KB = function(m, lx, y, lz, w, h, d, ry, rx){ kit.caixa(m, B.x, B.z, rD, lx, y, lz, w, h, d, ry, rx); };
+  KB(MAT.pedra, 0, 0.2, 0, B.w, 0.4, B.d);
+  KB(MAT.vidro, -0.8, 0.4+1.55, 0, B.w-2.0, 3.1, B.d-0.8);
+  KB(MAT.parede, -(B.w/2-0.25), 0.4+1.55, 0, 0.5, 3.1, B.d-0.6);
+  KB(MAT.coberturaBar, 0.7, 0.4+3.35, 0, B.w+3.0, 0.42, B.d+2.4);
+  KB(MAT.caixilho, 0.7, 0.4+3.12, 0, B.w+3.04, 0.06, B.d+2.44);
+  KB(MAT.madeiraEsc, B.w/2-0.9, 0.4+0.55, 0, 0.8, 1.1, B.d-1.4);
+  KB(MAT.pedraClara, B.w/2-0.9, 0.4+1.13, 0, 1.0, 0.06, B.d-1.2);
+  for(var st=-2; st<=2; st++){
+    KB(MAT.metal, B.w/2+0.05, 0.4+0.38, st*1.15, 0.06, 0.76, 0.06);
+    KB(MAT.estofo, B.w/2+0.05, 0.4+0.8, st*1.15, 0.42, 0.08, 0.42);
+  }
+  KB(MAT.madeira, -(B.w/2+2.6), 0.33, 0, 5.2, 0.14, B.d+1.5);              // terraço de ligação ao caminho
+  [-(B.d/2+0.3), B.d/2+0.3].forEach(function(lz){
+    KB(MAT.paredeQ, -(B.w/2+2.6), 0.62, lz, 4.4, 0.5, 0.6);
+    KB(MAT.sebe, -(B.w/2+2.6), 1.0, lz, 4.2, 0.4, 0.5);
+  });
+  pegada(B.x, B.z, B.w+2.6, B.d+2.6, B.rot, 4);
+
+  /* --- relvado de eventos, a sudeste do deck --- */
+  var RL = IMP.RELVADO, rR = rad(RL.rot);
   var contorno = caixa(RL.w+2.4, 0.26, RL.d+2.4, MAT.pedra);
-  contorno.position.set(RL.x, 0.13, RL.z); contorno.rotation.y = rad(RL.rot);
-  contorno.receiveShadow = true; scene.add(contorno);
-  var relvado = caixa(RL.w, 0.34, RL.d, mat(0x74994A,{roughness:0.95}));
-  relvado.position.set(RL.x, 0.15, RL.z); relvado.rotation.y = rad(RL.rot);
-  relvado.receiveShadow = true; scene.add(relvado);
+  contorno.position.set(RL.x, 0.13, RL.z); contorno.rotation.y = rR;
+  contorno.castShadow = false; scene.add(contorno);
+  var relvado = caixa(RL.w, 0.34, RL.d, MAT.relvaEventos);
+  relvado.position.set(RL.x, 0.15, RL.z); relvado.rotation.y = rR;
+  relvado.castShadow = false; scene.add(relvado);
+  pegada(RL.x, RL.z, RL.w+2.4, RL.d+2.4, RL.rot, 0);
+  // pérgula branca no topo nordeste, para as cerimónias
+  var KR = function(m, lx, y, lz, w, h, d){ kit.caixa(m, RL.x, RL.z, rR, lx, y, lz, w, h, d); };
+  [[-2.2,-3],[2.2,-3],[-2.2,3],[2.2,3]].forEach(function(q){
+    KR(MAT.parede, RL.w/2-3.2+q[0], 1.6, q[1], 0.22, 2.9, 0.22);
+  });
+  for(var rp=0; rp<9; rp++) KR(MAT.parede, RL.w/2-3.2, 3.1, -3.2+rp*0.8, 5.0, 0.12, 0.1);
 
-  /* --- via de acesso, estacionamento e portão --- */
+  /* --- estacionamento, na faixa junto ao limite sudeste da cauda --- */
+  var aP = rad(PQ.ang), ux = Math.cos(aP), uz = Math.sin(aP);
+  var rP = Math.atan2(-uz, ux);                 // x local ao longo do corredor; z local para o lado do hotel
+  var noParque = function(s, o){ return doLocal(PQ.o[0], PQ.o[1], rP, s, o); };
+  var KP = function(m, s, y, o, w, h, d, ry, rx){ kit.caixa(m, PQ.o[0], PQ.o[1], rP, s, y, o, w, h, d, ry, rx); };
+  var juntarFita = function(pts, larg, y, material){
+    var me = new THREE.Mesh(fita(pts, larg, y), material); me.receiveShadow = true; scene.add(me);
+  };
+  // praça de chegada à porta do hotel, em lajeado
+  var praca = chapa(PQ.praca, 0.09, MAT.lajeado);
+  scene.add(praca);
+  // corredor, entrada, saída e a faixa de largada
+  juntarFita([noParque(PQ.de-2.5, 0), noParque(PQ.ate+0.5, 0)], PQ.corredor, 0.1, MAT.asfalto);
+  juntarFita(PQ.entrada, 6.0, 0.102, MAT.asfalto);
+  juntarFita(PQ.saida, 6.0, 0.102, MAT.asfalto);
+  juntarFita(PQ.largada, 4.2, 0.106, MAT.asfalto);
+  // filas de lugares: pavimento contínuo por troço, separadores a branco, lancil atrás
+  var slots = PQ.lugares.map(function(l){ return {s:l[0], lado:l[1], ilha:false}; })
+              .concat(PQ.ilhas.map(function(l){ return {s:l[0], lado:l[1], ilha:true}; }));
+  [1,-1].forEach(function(lado){
+    var fila = slots.filter(function(q){ return q.lado === lado; }).sort(function(a,b){ return a.s-b.s; });
+    var trocos = [];
+    fila.forEach(function(q){
+      var t = trocos[trocos.length-1];
+      if(t && q.s - t[t.length-1].s < 2.6) t.push(q); else trocos.push([q]);
+    });
+    trocos.forEach(function(t){
+      var s0 = t[0].s-1.25, s1 = t[t.length-1].s+1.25, sm = (s0+s1)/2;
+      juntarFita([noParque(s0, lado*5.5), noParque(s1, lado*5.5)], 5.0, 0.101, MAT.asfalto);
+      KP(MAT.pedra, sm, 0.14, lado*8.1, s1-s0, 0.28, 0.22);                       // lancil
+      KP(MAT.sebe, sm, 0.55, lado*8.6, s1-s0-0.4, 1.0, 0.6);                      // sebe a fechar a fila
+      for(var k=0;k<=t.length;k++){
+        var sb = t[0].s - 1.25 + k*2.5;
+        KP(MAT.marca, sb, 0.125, lado*5.6, 0.12, 0.02, 4.8);                      // separadores
+      }
+      KP(MAT.marca, sm, 0.125, lado*3.08, s1-s0, 0.02, 0.1);                      // linha de topo
+    });
+    fila.forEach(function(q){
+      if(q.ilha){                                                                   // canteiro com árvore
+        KP(MAT.pedra, q.s, 0.2, lado*5.5, 2.3, 0.3, 4.6);
+        KP(MAT.terraCanteiro, q.s, 0.36, lado*5.5, 2.0, 0.06, 4.3);
+        var c = noParque(q.s, lado*5.9);
+        troncos.push({x:c[0], z:c[1], sx:0.7, sy:0.75, sz:0.7});
+        copas.push({x:c[0], z:c[1], sx:0.62, sy:0.7, sz:0.62, ry:R()*3.14, cor:0x5E7040});
+        [-1.7, 1.7].forEach(function(o){
+          var c2 = noParque(q.s, lado*(5.5+o));
+          arbustos.push({x:c2[0], z:c2[1], sx:1.1, sy:0.6, sz:1.1, ry:R()*6, cor:escolher(CORES_ARB)});
+        });
+      } else if(R() < 0.66){                                                        // carro estacionado
+        var cc = noParque(q.s, lado*(5.5+(R()<0.5?0.2:-0.2)));
+        var cor = escolher([0x2B2F33,0xB6BAC0,0x8A9099,0x5B2A2A,0x243A52,0xD8D4CC,0xECEAE4,0x6E1F1F]);
+        var fr = R()<0.5 ? 1 : -1;
+        carros.push({x:cc[0], y:0.72, z:cc[1], ry:rP, sx:1.78, sy:0.62, sz:4.4, cor:cor});
+        var cab = doLocal(cc[0], cc[1], rP, 0, fr*0.25);
+        cabines.push({x:cab[0], y:1.24, z:cab[1], ry:rP, sx:1.62, sy:0.44, sz:2.25});     // vidros
+        tetos.push({x:cab[0], y:1.49, z:cab[1], ry:rP, sx:1.48, sy:0.07, sz:1.9, cor:cor}); // tejadilho, da cor do carro
+        [[-0.82,1.4],[0.82,1.4],[-0.82,-1.4],[0.82,-1.4]].forEach(function(rq){
+          var rw = doLocal(cc[0], cc[1], rP, rq[0], rq[1]);
+          rodas.push({x:rw[0], y:0.43, z:rw[1], ry:rP, rz:Math.PI/2, ordem:'YXZ'});
+        });
+      }
+    });
+  });
+  /* Setas de sentido único no corredor (entra-se a norte, sai-se a sul),
+     passadeira onde o caminho do hotel chega ao estacionamento, e linha de
+     paragem antes do portão de saída. */
+  for(var sa=PQ.de+6; sa<PQ.ate-3; sa+=13){
+    KP(MAT.marca, sa, 0.126, 0, 2.4, 0.02, 0.32);
+    KP(MAT.marca, sa+1.05, 0.126,  0.42, 1.25, 0.02, 0.3, rad(38));
+    KP(MAT.marca, sa+1.05, 0.126, -0.42, 1.25, 0.02, 0.3, rad(-38));
+  }
+  for(var zb=-2.5; zb<=2.5; zb+=1.0) KP(MAT.marca, 46, 0.126, zb, 2.8, 0.02, 0.5);
+  (function(){
+    var a = PQ.saida[2], b = PQ.saida[3], dx = b[0]-a[0], dz = b[1]-a[1], L = Math.hypot(dx,dz) || 1;
+    var p = [IMP.ACESSO_SAIDA.x - dx/L*1.8, IMP.ACESSO_SAIDA.z - dz/L*1.8];
+    kit.caixa(MAT.marca, p[0], p[1], Math.atan2(-dz/L, dx/L), 0, 0.126, 0, 0.4, 0.02, 5.6);
+  })();
+  var vEnt = [PQ.entrada[1][0]-PQ.entrada[2][0], PQ.entrada[1][1]-PQ.entrada[2][1]];
+  var vSai = [PQ.saida[2][0]-PQ.saida[1][0], PQ.saida[2][1]-PQ.saida[1][1]];
+  var mEnt = [(PQ.entrada[1][0]+PQ.entrada[2][0])/2, (PQ.entrada[1][1]+PQ.entrada[2][1])/2];
+  var mSai = [(PQ.saida[1][0]+PQ.saida[2][0])/2, (PQ.saida[1][1]+PQ.saida[2][1])/2];
+  textoNoChao('ENTRADA', mEnt[0], mEnt[1], vEnt[0], vEnt[1], 4.6, 1.15);
+  textoNoChao('SAÍDA', mSai[0], mSai[1], vSai[0], vSai[1], 3.6, 1.15);
+  // sinal de estacionamento à entrada, já dentro do lote, à direita de quem entra
+  (function(){
+    var L = Math.hypot(vEnt[0], vEnt[1]) || 1, ex = vEnt[0]/L, ez = vEnt[1]/L;
+    var base = [IMP.ACESSO.x + ex*2.0 - ez*4.4, IMP.ACESSO.z + ez*2.0 + ex*4.4];
+    var poste = caixa(0.1, 2.6, 0.1, MAT.metal); poste.position.set(base[0], 1.3, base[1]); scene.add(poste);
+    var sinal = placaTexto('P', 0.9, 0.9, {fundo:'#1F4E8C', cor:'#FFFFFF', corpo:0.8});
+    sinal.position.set(base[0], 2.55, base[1]);
+    sinal.rotation.y = Math.atan2(-ex, -ez);
+    scene.add(sinal);
+  })();
+  // portões: pilares onde a entrada e a saída atravessam o muro
+  [[IMP.ACESSO, PQ.entrada[1], PQ.entrada[3]], [IMP.ACESSO_SAIDA, PQ.saida[2], PQ.saida[3]]].forEach(function(g){
+    var dx = g[2][0]-g[1][0], dz = g[2][1]-g[1][1], L = Math.hypot(dx,dz) || 1;
+    var nx = dz/L*4.3, nz = -dx/L*4.3;
+    [-1,1].forEach(function(k){
+      var pil = caixa(0.9, 2.3, 0.9, MAT.parede);
+      pil.position.set(g[0].x + k*nx, 1.15, g[0].z + k*nz); scene.add(pil);
+      var cap = caixa(1.05, 0.1, 1.05, MAT.caixilho);
+      cap.position.set(g[0].x + k*nx, 2.35, g[0].z + k*nz); scene.add(cap);
+    });
+  });
+  // candeeiros do estacionamento: atrás das filas e à entrada
+  [[16,-8.9],[30,-8.9],[44,-8.9],[58,-8.9],[68,-8.9],[38,8.9],[54,8.9],[66,8.9]].forEach(function(q){
+    var c = noParque(q[0], q[1]);
+    if(!dentroPol(LOTE, c[0], c[1]) || aoBordo(LOTE, c[0], c[1]) < 0.8) return;
+    candeeiros.push({x:c[0], z:c[1], sy:6.0});
+    globos.push({x:c[0], y:6.05, z:c[1]});
+    cabecas.push({x:c[0], y:6.05, z:c[1], ry:rP, sx:0.55, sy:0.12, sz:0.55});
+  });
+
+  /* --- caminhos pedonais: piscina, moradias, hotel, apartamentos, relvado --- */
+  var LARG = {moradias:2.4, bar:3.6, hotel:2.6, hotelB:2.0, apart:2.4, apartNE:2.0, relvado:3.0, relvadoNE:2.2, parqueSul:2.0};
+  var CAM = [];
+  Object.keys(IMP.CAMINHOS).forEach(function(k){
+    var pts = IMP.CAMINHOS[k].map(function(p){ return p.slice(); });
+    if(k === 'parqueSul') pts[pts.length-1] = noParque(46, 3.3);
+    pts = suavizar(pts, 3);
+    var lg = LARG[k] || 2.2;
+    juntarFita(pts, lg, 0.1 + (k==='moradias'?0.004:0), MAT.caminho);
+    CAM.push({pts:pts, larg:lg});
+    aoLongo(pts, 7.5, 3).forEach(function(p, j){
+      var f = j%2 ? 1 : -1, x = p.x + p.uz*f*(lg/2+0.45), z = p.z - p.ux*f*(lg/2+0.45);
+      if(!dentroPol(LOTE, x, z)) return;
+      for(var i=0;i<FOOTPRINTS.length;i++) if(dentroPegada(FOOTPRINTS[i], x, z, 0.3)) return;
+      balizas.push({x:x, y:0.45, z:z});
+    });
+  });
+  var pertoCaminho = function(x, z, folga){
+    for(var i=0;i<CAM.length;i++) if(distALinha(CAM[i].pts, x, z) < CAM[i].larg/2 + folga) return true;
+    return false;
+  };
+  var noEstacionamento = function(x, z, folga){
+    var l = paraLocal(PQ.o[0], PQ.o[1], rP, x, z);
+    if(l[0] > PQ.de-4-folga && l[0] < PQ.ate+2+folga && Math.abs(l[1]) < 9.2+folga) return true;
+    if(distALinha(PQ.entrada, x, z) < 3.5+folga || distALinha(PQ.saida, x, z) < 3.5+folga) return true;
+    if(distALinha(PQ.largada, x, z) < 2.6+folga || dentroPol(PQ.praca, x, z)) return true;
+    return false;
+  };
+
+  /* --- via de serviço por fora do lote --- */
   VIA_ACESSO = tracarVia();
   var viaMesh = new THREE.Mesh(fita(VIA_ACESSO, 5.6, 0.16), mat(0x4C5049,{roughness:0.95}));
   viaMesh.receiveShadow = true; scene.add(viaMesh);
   var bermaMesh = new THREE.Mesh(fita(VIA_ACESSO, 6.6, 0.13), mat(0xBCB39C,{roughness:1}));
   bermaMesh.receiveShadow = true; scene.add(bermaMesh);
 
-  /* Ligação à estrada pública. O ponto de acesso está em js/implantacao.js
-     e é o limite sudeste, que é por onde a estrada passa encostada ao lote
-     na fotografia aérea — não é escolha de composição. */
-  var portao = [IMP.ACESSO.x, IMP.ACESSO.z];
-  var maisPerto = null;
-  VIA_ACESSO.forEach(function(q){
-    var d = Math.hypot(q[0]-portao[0], q[1]-portao[1]);
-    if(!maisPerto || d < maisPerto.d) maisPerto = {d:d, p:q};
-  });
-  var fora = (function(){                      // 16 m para lá do limite
-    var cen = centroide(LOTE);
-    var vx = portao[0]-cen[0], vz = portao[1]-cen[1], L = Math.hypot(vx,vz)||1;
-    return [portao[0]+vx/L*16, portao[1]+vz/L*16];
-  })();
-  var entrada = [[maisPerto.p[0], maisPerto.p[1]], portao, fora];
-  var acesso = new THREE.Mesh(fita(entrada, 6.0, 0.15), mat(0x4C5049,{roughness:0.95}));
-  acesso.receiveShadow = true; scene.add(acesso);
-  PONTOS.entrada = new THREE.Vector3(portao[0], 3.0, portao[1]);
-  PONTOS.entrada_de = [fora[0], 3.4, fora[1]];
-  // pilares do portão
-  [-1,1].forEach(function(k){
-    var dx = fora[0]-portao[0], dz = fora[1]-portao[1];
-    var L = Math.hypot(dx,dz)||1, nx = dz/L*5.0, nz = -dx/L*5.0;
-    var pil = caixa(1.1, 2.6, 1.1, MAT.parede);
-    pil.position.set(portao[0] + k*nx, 1.3, portao[1] + k*nz);
-    scene.add(pil);
-  });
-
-  // estacionamento junto ao hotel, do lado de fora do L
-  /* Do lado de dentro do L: no lote real o hotel está a 11 m do limite e
-     um parque do lado de fora saía cá para fora. */
-  var hr = rad(IMP.HOTEL_A.rot);
-  var ex = IMP.HOTEL_A.x - Math.sin(hr)*(IMP.HOTEL_A.d/2+7.5);
-  var ez = IMP.HOTEL_A.z + Math.cos(hr)*(IMP.HOTEL_A.d/2+7.5);
-  var parque = caixa(IMP.HOTEL_A.w-6, 0.14, 11, MAT.pedra);
-  parque.position.set(ex, 0.2, ez); parque.rotation.y = hr; scene.add(parque);
-  for(var c=0;c<12;c++){
-    var u = (c-5.5)*3.6;
-    carros.push({
-      x: ex + Math.cos(hr)*u, z: ez - Math.sin(hr)*u, y:0.27, ry: hr,
-      cor: escolher([0x2B2F33,0xB6BAC0,0x8A9099,0x5B2A2A,0x243A52,0xD8D4CC])
-    });
-  }
-
-  /* --- pomar, palmeiras e sebes --- */
-  var livre = function(x,z,folga){
+  /* --- vegetação ---
+     Livre: dentro do lote, fora dos volumes, dos caminhos e do
+     estacionamento. É o teste por onde passa tudo o que se planta. */
+  var livre = function(x, z, folgaVol, folgaCam, bordo){
     if(!dentroPol(LOTE,x,z)) return false;
-    if(aoBordo(LOTE,x,z) < 5) return false;
-    if(distALinha(VIA_ACESSO,x,z) < 6.5) return false;
-    if(distALinha(entrada,x,z) < 7) return false;
-    for(var i=0;i<FOOTPRINTS.length;i++) if(dentroPegada(FOOTPRINTS[i],x,z,folga||4)) return false;
+    if(aoBordo(LOTE,x,z) < (bordo === undefined ? 5 : bordo)) return false;
+    for(var i=0;i<FOOTPRINTS.length;i++) if(dentroPegada(FOOTPRINTS[i],x,z,folgaVol)) return false;
+    if(pertoCaminho(x, z, folgaCam)) return false;
+    if(noEstacionamento(x, z, folgaCam)) return false;
     return true;
   };
 
-  /* Pomar em grelha na metade sul do lote, que é a que fica livre depois do
-     construído — é onde o render o mostra. O centro, junto à piscina, fica
-     aberto. */
-  var troncos=[], copas=[];
+  /* Arbustos como os do render: maciços baixos e arredondados, verdes
+     escuros e acinzentados, alguns em flor, de três tamanhos, juntos em
+     grupos e não em fila. Nenhum passa dos 2 m — nas zonas marcadas a azul
+     não vão árvores grandes. */
+  var macico = function(cx, cz, raio, n, tam, ok){
+    for(var i=0;i<n;i++){
+      var a = R()*6.2832, dd = Math.sqrt(R())*raio;
+      var x = cx + Math.cos(a)*dd, z = cz + Math.sin(a)*dd;
+      if(!ok(x, z)) continue;
+      var s = tam*(0.55 + R()*0.9), flor = R() < 0.13;
+      var ervas = !flor && R() < 0.1;
+      arbustos.push({x:x, z:z, sx:s*(ervas?0.7:1), sy:Math.min(2.0, s*(ervas?1.25:0.62+R()*0.3)),
+                     sz:s*(0.8+R()*0.35), ry:R()*6.28,
+                     cor: flor ? escolher(CORES_FLOR) : ervas ? 0xB4A66A : escolher(CORES_ARB)});
+    }
+  };
+  /* (a) Zona azul em frente das moradias: uma faixa plantada do outro lado do
+     caminho, em duas linhas desencontradas — maciços mais baixos junto ao
+     caminho, mais altos atrás —, com uma oliveira pequena de longe a longe.
+     E uma faixa estreita nas costas, junto ao muro, como no render. */
+  var rC = rad(IMP.CASA_ROT), uNE = [Math.cos(rC), -Math.sin(rC)], nNE = [Math.sin(rC), Math.cos(rC)];
+  var c0 = IMP.CASAS[0];
+  var NEp = function(a, din){                      // a: ao longo da fila; din: do limite para dentro
+    return [c0[0] + uNE[0]*a + nNE[0]*(din-11.5), c0[1] + uNE[1]*a + nNE[1]*(din-11.5)];
+  };
+  var okFrente = function(x, z){ return livre(x, z, 1.2, 0.5, 1.2); };
+  var oliveira = function(x, z, s){
+    troncos.push({x:x, z:z, sx:0.75*s, sy:0.6*s, sz:0.75*s});
+    copas.push({x:x, z:z, sx:0.7*s, sy:0.58*s, sz:0.7*s, ry:R()*3.14, cor:escolher([0x7C8A62,0x6E7B45])});
+  };
+  for(var fa=-4, ka=0; fa<=106; fa+=3.3, ka++){
+    var q = NEp(fa + (R()-0.5)*1.4, 26.9 + (R()-0.5)*0.8);
+    macico(q[0], q[1], 1.3, 4 + Math.floor(R()*3), 0.85, okFrente);              // linha da frente, baixa
+    if(R() < 0.8){
+      var q1 = NEp(fa + 1.6 + (R()-0.5)*1.4, 29.6 + (R()-0.5)*1.2);
+      macico(q1[0], q1[1], 1.6, 4 + Math.floor(R()*3), 1.3, okFrente);           // linha de trás, mais alta
+    }
+    if(ka%6 === 3){
+      var qo = NEp(fa + (R()-0.5)*2, 31.2);
+      if(livre(qo[0], qo[1], 2.5, 1.5, 3.0)) oliveira(qo[0], qo[1], 0.85 + R()*0.2);
+    }
+  }
+  for(var fb=-2; fb<=104; fb+=3.4){                   // faixa plantada nas costas das moradias
+    var q2 = NEp(fb + (R()-0.5)*1.2, 2.9 + (R()-0.5)*0.8);
+    macico(q2[0], q2[1], 1.1, 3, 0.95, function(x,z){ return livre(x, z, 0.5, 0.4, 1.1); });
+  }
+  /* (b) Zona azul ao longo do limite sudeste, do canto nascente até à entrada
+     do estacionamento: uma orla de 6 a 8 m, com maciços altos encostados ao
+     muro e mais baixos à frente, recortada e não em fila. */
+  var se = [[118.3,-40.8],[47.8,18.4],[17.2,57.0]];
+  var okSE = function(x, z){ return livre(x, z, 1.8, 0.7, 1.1); };
+  var paraDentro = function(p, ins){
+    var x = p.x - p.uz*ins, z = p.z + p.ux*ins;
+    return dentroPol(LOTE, x, z) ? [x, z] : [p.x + p.uz*ins, p.z - p.ux*ins];
+  };
+  aoLongo(se, 3.6, 1.5).forEach(function(p, j){
+    var tras = paraDentro(p, 1.9 + R()*1.4);
+    macico(tras[0], tras[1], 1.7, 5 + Math.floor(R()*3), 1.35, okSE);             // atrás, junto ao muro
+    if(R() < 0.75){
+      var frente = paraDentro(p, 4.3 + R()*2.6);
+      macico(frente[0], frente[1], 1.5, 3 + Math.floor(R()*3), 0.85, okSE);       // à frente, mais baixos
+    }
+    if(j%5 === 2){                                     // oliveira pequena, de vez em quando
+      var o = paraDentro(p, 5.0 + R()*1.5);
+      if(livre(o[0], o[1], 2.5, 1.5, 3.0)) oliveira(o[0], o[1], 0.9 + R()*0.25);
+    }
+  });
+  // à volta do estacionamento e da praça
+  [[PQ.de-3, 9.6],[PQ.ate+2, 9.6],[PQ.ate+2,-9.6],[PQ.de+4,-9.8]].forEach(function(q){
+    var c = noParque(q[0], q[1]);
+    macico(c[0], c[1], 2.2, 6, 1.1, function(x,z){ return livre(x, z, 1.5, 0.6, 1.2); });
+  });
+  // junto às fachadas do hotel e dos apartamentos, do lado de fora (sebe baixa)
+  var porSebe = function(x,z,ang,comp){ sebes.push({x:x, y:0.55, z:z, ry:ang, sx:0.9, sy:1.1, sz:comp}); };
+  [A, AP].forEach(function(v){
+    var r = rad(v.rot);
+    [1,-1].forEach(function(f){
+      for(var k=-3;k<=3;k++){
+        var u = k*(v.w/7);
+        var p = doLocal(v.x, v.z, r, u, f*(v.d/2+3.6));
+        if(!livre(p[0], p[1], 0.2, 1.0, 1.0)) continue;
+        porSebe(p[0], p[1], r + Math.PI/2, v.w/7*0.9);
+      }
+    });
+  });
+
+  /* Pomar em grelha nos espaços livres da metade sul — é onde o render o
+     mostra. O centro, junto à piscina e ao relvado, fica aberto. */
   var gr = rad(-20), cg = Math.cos(gr), sg = Math.sin(gr), passo = 8.5, postas = 0;
-  for(var a=-16; a<=16 && postas<120; a++){
-    for(var b=-18; b<=18 && postas<120; b++){
-      var x = a*passo*cg - b*passo*sg + 6, z = a*passo*sg + b*passo*cg + 6;
+  for(var ga=-16; ga<=16 && postas<120; ga++){
+    for(var gb=-18; gb<=18 && postas<120; gb++){
+      var x = ga*passo*cg - gb*passo*sg + 6, z = ga*passo*sg + gb*passo*cg + 6;
       if(z < -16) continue;                       // a norte é a piscina e as moradias
       if(aoBordo(LOTE,x,z) < 10) continue;
-      if(!livre(x,z,7)) continue;
-      var s = 0.82 + ((a*7+b*13)%5)*0.09;
+      if(!livre(x, z, 6, 3.5)) continue;
+      var s = 0.82 + ((ga*7+gb*13)%5)*0.09;
       troncos.push({x:x, z:z, sx:s, sy:s, sz:s});
       copas.push({x:x, z:z, sx:s, sy:s, sz:s, ry:R()*3.14, cor:escolher([0x4C5E34,0x56683B,0x5E7040])});
       postas++;
     }
   }
-  troncos.forEach(function(t){ OBSTACULOS.push({x:t.x, z:t.z, r:4.2}); });
+  troncos.forEach(function(t){ OBSTACULOS.push({x:t.x, z:t.z, r:4.2*t.sx}); });
   instanciar(new THREE.CylinderGeometry(0.24,0.36,2.6,6).translate(0,1.3,0), MAT.tronco, troncos, {sombra:true});
   instanciar(new THREE.IcosahedronGeometry(2.2,1).translate(0,4.1,0),
              mat(0xFFFFFF,{roughness:0.95, flatShading:true}), copas, {sombra:true});
+  instanciar(new THREE.IcosahedronGeometry(0.5,2).translate(0,0.4,0),
+             mat(0xFFFFFF,{roughness:0.95}), arbustos, {sombra:true});
 
-  // palmeiras: a acompanhar a via, a orlar o deck e entre as moradias
-  var porPalmeira = function(x,z){
-    if(!dentroPol(LOTE,x,z)) return;
-    palmeiras.push({x:x, z:z, alt: entre(5.4,8.2), ry:R()*3.14});
+  /* Palmeiras a orlar o deck, como antes: dezasseis, num retângulo a 2,6 m do
+     pavimento — num anel, as dos cantos caíam em cima do deck. */
+  var noContorno = function(hw, hd, u){            // ponto a uma distância u ao longo do retângulo
+    if(u < 2*hw) return [-hw+u, -hd];
+    u -= 2*hw; if(u < 2*hd) return [hw, -hd+u];
+    u -= 2*hd; if(u < 2*hw) return [hw-u, hd];
+    u -= 2*hw; return [-hw, hd-u];
   };
-  aoLongo(VIA_ACESSO, 15, 6).forEach(function(p){
-    [1,-1].forEach(function(f){
-      var x = p.x + p.uz*f*6.2, z = p.z - p.ux*f*6.2;
-      if(distALinha(VIA_ACESSO,x,z) < 4.5) return;
-      for(var i=0;i<FOOTPRINTS.length;i++) if(dentroPegada(FOOTPRINTS[i],x,z,2.5)) return;
-      if(aoBordo(LOTE,x,z) < 4) return;
-      porPalmeira(x,z);
-    });
-  });
+  var bateVolume = function(x, z, folga){
+    for(var i=0;i<FOOTPRINTS.length;i++) if(FOOTPRINTS[i].h > 0.5 && dentroPegada(FOOTPRINTS[i], x, z, folga)) return true;
+    return false;
+  };
+  var hwP = D.w/2+2.6, hdP = D.d/2+2.6, perP = 4*(hwP+hdP);
   for(var t=0;t<16;t++){
-    var ang = (t+0.5)/16*6.2832;   // meio passo, para deixar os eixos livres
-    var qq = noDeck(Math.cos(ang)*(D.w/2+3.6), Math.sin(ang)*(D.d/2+3.6));
-    porPalmeira(qq[0], qq[1]);
-  }
-  for(var m=0;m<IMP.CASAS.length-1;m++){
-    var c1 = IMP.CASAS[m], c2 = IMP.CASAS[m+1];
-    porPalmeira((c1[0]+c2[0])/2 - Math.cos(rad(IMP.CASA_ROT))*2.0,
-                (c1[1]+c2[1])/2 + Math.sin(rad(IMP.CASA_ROT))*2.0);
+    var lq = noContorno(hwP, hdP, (t+0.5)/16*perP), qq = noDeck(lq[0], lq[1]);
+    if(!dentroPol(LOTE, qq[0], qq[1]) || pertoCaminho(qq[0], qq[1], 0.8) || bateVolume(qq[0], qq[1], 1.0)) continue;
+    palmeiras.push({x:qq[0], z:qq[1], alt: entre(5.4,8.2), ry:R()*3.14});
   }
   palmeiras.forEach(function(p){ OBSTACULOS.push({x:p.x, z:p.z, r:5.0}); });
   instanciar(new THREE.CylinderGeometry(0.22,0.40,1,7).translate(0,0.5,0),
@@ -1198,60 +1752,53 @@ function construirProjeto(){
   instanciar(geoCoroaPalmeira(), mat(0x53763A,{roughness:0.85, side:THREE.DoubleSide}),
              palmeiras.map(function(p){ return {x:p.x, y:p.alt, z:p.z, ry:p.ry, sx:0.92, sy:0.92, sz:0.92}; }),
              {sombra:true});
+  instanciar(new THREE.BoxGeometry(1,1,1), MAT.sebe, sebes, {sombra:true});
 
-  // sebes a rematar os edifícios e o deck
-  var porSebe = function(x,z,ang,comp){ sebes.push({x:x, y:0.55, z:z, ry:ang, sx:0.9, sy:1.1, sz:comp}); };
-  [IMP.HOTEL_A, IMP.APART].forEach(function(v){
-    var r = rad(v.rot);
-    [1,-1].forEach(function(f){
-      for(var k=-3;k<=3;k++){
-        var u = k*(v.w/7);
-        var lx = v.x + Math.cos(r)*u + Math.sin(r)*f*(v.d/2+3.4);
-        var lz = v.z - Math.sin(r)*u + Math.cos(r)*f*(v.d/2+3.4);
-        if(!dentroPol(LOTE,lx,lz) || distALinha(VIA_ACESSO,lx,lz) < 4.4) continue;
-        porSebe(lx, lz, r, v.w/7*0.9);
-      }
-    });
-  });
-  instanciar(new THREE.BoxGeometry(1,1,1), mat(0x4F6238,{roughness:1}), sebes, {sombra:true});
-
-  // candeeiros da via interna e balizadores do deck
+  // candeeiros da via de serviço, balizadores do deck e dos caminhos
   aoLongo(VIA_ACESSO, 26, 10).forEach(function(p){
     var x = p.x + p.uz*4.6, z = p.z - p.ux*4.6;
     candeeiros.push({x:x, z:z, sy:5.2});
     globos.push({x:x, y:5.2, z:z});
   });
-  for(var s=0;s<22;s++){
-    var an = s/22*6.2832;
-    var qb = noDeck(Math.cos(an)*(D.w/2+1.2), Math.sin(an)*(D.d/2+1.2));
+  var hwB = D.w/2+0.9, hdB = D.d/2+0.9, perB = 4*(hwB+hdB);
+  for(var sb=0;sb<24;sb++){
+    var lb = noContorno(hwB, hdB, (sb+0.5)/24*perB), qb = noDeck(lb[0], lb[1]);
+    if(pertoCaminho(qb[0], qb[1], 0.3) || bateVolume(qb[0], qb[1], 0.3)) continue;
     balizas.push({x:qb[0], y:0.4, z:qb[1]});
   }
   instanciar(new THREE.CylinderGeometry(0.09,0.12,1,6).translate(0,0.5,0), MAT.metal, candeeiros, {sombra:true});
+  instanciar(new THREE.BoxGeometry(1,1,1), MAT.caixilho, cabecas, {sombra:false});
   instanciar(new THREE.CylinderGeometry(0.1,0.1,0.55,6), mat(0xCFC7B4), balizas, {sombra:false});
   var gl = instanciar(new THREE.SphereGeometry(0.34,8,6), new THREE.MeshBasicMaterial({color:0xFFE0AB}), globos, {sombra:false, recebe:false});
   if(gl){ gl.visible = false; LUZES_NOITE.push(gl); }
   var bl = instanciar(new THREE.SphereGeometry(0.16,6,5), new THREE.MeshBasicMaterial({color:0xFFD79A}),
-                      balizas.map(function(b){ return {x:b.x, y:0.68, z:b.z}; }), {sombra:false, recebe:false});
+                      balizas.map(function(b){ return {x:b.x, y:b.y+0.28, z:b.z}; }), {sombra:false, recebe:false});
   if(bl){ bl.visible = false; LUZES_NOITE.push(bl); }
+  var la = instanciar(new THREE.BoxGeometry(1,1,1), new THREE.MeshBasicMaterial({color:0xBFF6FF}), luzesAgua, {sombra:false, recebe:false});
+  if(la){ la.visible = false; LUZES_NOITE.push(la); }
 
-  // mobiliário e carros
-  instanciar(new THREE.BoxGeometry(1,1,1), mat(0xEFE7D6), espreg, {sombra:true});
-  instanciar(new THREE.BoxGeometry(1,1,1), mat(0xEFE7D6), tectos, {sombra:false});
+  // mobiliário, chapéus e carros
   instanciar(new THREE.CylinderGeometry(0.05,0.05,2.4,5).translate(0,1.2,0), MAT.metal, sombras, {sombra:false});
   instanciar(new THREE.ConeGeometry(1.8,0.7,10).translate(0,2.6,0), mat(0xF6F1E4), sombras, {sombra:true});
-  instanciar(new THREE.BoxGeometry(4.3,0.85,1.85), MAT.branco, carros, {sombra:true});
-  instanciar(new THREE.BoxGeometry(2.3,0.72,1.68), mat(0x20262B,{roughness:0.35, metalness:0.2}),
-             carros.map(function(c){ return {x:c.x, y:1.12, z:c.z, ry:c.ry}; }), {sombra:false});
+  instanciar(new THREE.BoxGeometry(1,1,1), mat(0xFFFFFF,{roughness:0.35, metalness:0.25}), carros, {sombra:true});
+  instanciar(new THREE.BoxGeometry(1,1,1), mat(0x20262B,{roughness:0.25, metalness:0.3}), cabines, {sombra:false});
+  instanciar(new THREE.BoxGeometry(1,1,1), mat(0xFFFFFF,{roughness:0.35, metalness:0.25}), tetos, {sombra:false});
+  instanciar(new THREE.CylinderGeometry(0.33,0.33,0.24,10), mat(0x1C1C1C,{roughness:0.9}), rodas, {sombra:false});
 
-  // meia dúzia de focos quentes, para a noite ter luz e não só brilho
-  [[IMP.HOTEL_A.x, IMP.HOTEL_A.z, 70],
-   [IMP.HOTEL_B.x, IMP.HOTEL_B.z, 55],
-   [IMP.APART.x,   IMP.APART.z,   60],
-   [B.x, B.z, 40],
-   [IMP.CASAS[2][0], IMP.CASAS[2][1], 45],
-   [IMP.CASAS[7][0], IMP.CASAS[7][1], 45]].forEach(function(l){
+  kit.fechar();
+
+  // focos quentes, para a noite ter luz e não só brilho
+  var pala = doLocal(A.x, A.z, rad(A.rot), 0, A.d/2+4);
+  var meioParque = noParque((PQ.de+PQ.ate)/2, 0);
+  [[pala[0], pala[1], 60, 5],
+   [HB.x, HB.z, 50, 7],
+   [AP.x, AP.z, 60, 7],
+   [B.x, B.z, 40, 7],
+   [IMP.CASAS[2][0], IMP.CASAS[2][1], 45, 7],
+   [IMP.CASAS[7][0], IMP.CASAS[7][1], 45, 7],
+   [meioParque[0], meioParque[1], 55, 8]].forEach(function(l){
     var luz = new THREE.PointLight(0xFFCE92, 0, l[2], 2);
-    luz.position.set(l[0], 7, l[1]);
+    luz.position.set(l[0], l[3], l[1]);
     scene.add(luz); LUZES_NOITE.push(luz);
   });
 
@@ -1260,28 +1807,31 @@ function construirProjeto(){
      quando os volumes se mexem, as vistas acompanham. */
   var cen = centroide(LOTE);
   PONTOS.centro  = new THREE.Vector3(cen[0], 4, cen[1]);
-  PONTOS.apart   = new THREE.Vector3(IMP.APART.x, 8, IMP.APART.z);
+  PONTOS.apart   = new THREE.Vector3(AP.x, 8, AP.z);
 
   PONTOS.piscina = new THREE.Vector3(P.x, 1.2, P.z);
-  /* Ao longo do eixo maior do tanque, do topo poente: a piscina à frente e
-     as moradias atrás. Do lado sul não há recuo — a fila de moradias está a
-     7 m do deck e a câmara acabava dentro de uma delas. */
-  var qp = noDeck(-(P.w/2 + 14), 5);
+  /* Do topo do deck do lado do hotel, ao longo do eixo maior do tanque: a
+     piscina à frente e o bar ao fundo, com as moradias atrás. */
+  var qp = noDeck(P.w/2 + 13, 4);
   PONTOS.piscina_de = [qp[0], 2.4, qp[1]];
 
-  /* O hotel vê-se do miolo aberto do lote, na direção do deck: de frente,
-     perpendicular, o braço do L tapava a ala e não há recuo que chegue —
-     para sul o lote estreita. */
-  PONTOS.hotel = new THREE.Vector3(IMP.HOTEL_A.x, 9, IMP.HOTEL_A.z);
-  var vh = [D.x - IMP.HOTEL_A.x, D.z - IMP.HOTEL_A.z];
-  var lh = Math.hypot(vh[0], vh[1]) || 1;
-  PONTOS.hotel_de = [IMP.HOTEL_A.x + vh[0]/lh*58, 15, IMP.HOTEL_A.z + vh[1]/lh*58];
+  /* O hotel vê-se de sudeste, por cima do estacionamento: o edifício inteiro,
+     a fachada da entrada, a pala e a praça de chegada. */
+  PONTOS.hotel = new THREE.Vector3(A.x, 8, A.z);
+  var vh = doLocal(A.x, A.z, rad(A.rot), -8, 58);
+  PONTOS.hotel_de = [vh[0], 20, vh[1]];
 
-  var rv = rad(IMP.CASA_ROT_VOL);
-  var mix = Math.sin(rv), miz = -Math.cos(rv);            // lado interior das moradias
-  var c5 = IMP.CASAS[4];
-  PONTOS.moradias = new THREE.Vector3(c5[0], 5, c5[1]);
-  PONTOS.moradias_de = [c5[0] + mix*38, 7, c5[1] + miz*38];
+  /* As moradias de frente e em diagonal: a câmara fica entre a faixa de
+     arbustos e as palmeiras do deck, e olha para a quinta casa por cima dos
+     jardins. Mais para dentro caía no meio das palmeiras. */
+  var c5 = IMP.CASAS[4], vm = NEp(4*11.62 + 24, 29);
+  PONTOS.moradias = new THREE.Vector3(c5[0], 4, c5[1]);
+  PONTOS.moradias_de = [vm[0], 5.5, vm[1]];
+
+  /* Entrada: da via, à boca do estacionamento, a olhar para a pala do hotel. */
+  PONTOS.entrada = new THREE.Vector3(IMP.PALA.x, 3.5, IMP.PALA.z);
+  var ve = PQ.entrada[PQ.entrada.length-1];
+  PONTOS.entrada_de = [ve[0] + (ve[0]-PQ.entrada[2][0])*0.6, 4.2, ve[1] + (ve[1]-PQ.entrada[2][1])*0.6];
 }
 
 /* ============================================ 11. CÂMARA E NAVEGAÇÃO
@@ -1300,13 +1850,13 @@ var VISTAS = [
    ponto:'centro',    yaw:0,    pitch:66, dist:400, altura:6},
   {t:'Vista larga',desc:'O lote no meio do que está à volta',
    ponto:'centro',    yaw:-42,  pitch:30, dist:540, altura:6},
-  {t:'Entrada',    desc:'Do portão, a olhar para dentro do lote',
+  {t:'Entrada',    desc:'Do portão do estacionamento, a olhar para a entrada do hotel',
    ponto:'entrada',   de:'entrada_de', projeto:true},
-  {t:'Hotel',      desc:'O hotel em L, ao longo do limite poente',
+  {t:'Hotel',      desc:'O hotel ao longo do limite poente, com a pala da entrada',
    ponto:'hotel',     de:'hotel_de', projeto:true},
-  {t:'Piscina',    desc:'Do deck, sobre a piscina de 200 m²',
+  {t:'Piscina',    desc:'Do deck, sobre a piscina de 200 m², com o bar ao fundo',
    ponto:'piscina',   de:'piscina_de', projeto:true},
-  {t:'Moradias',   desc:'As dez moradias, ao longo do limite nascente',
+  {t:'Moradias',   desc:'As dez moradias, viradas ao interior do lote',
    ponto:'moradias',  de:'moradias_de', projeto:true},
   {t:'Envolvente', desc:'O estádio, o centro hípico e os campos à volta',
    ponto:'centro',    yaw:-96,  pitch:24, dist:880, altura:6},
@@ -1402,14 +1952,14 @@ function mostrarEtiqueta(txt){
 }
 
 /* Altura do chão onde se está: o lote é uma plataforma, o deck outra.
-   O deck está rodado com a implantação — testá-lo com os eixos do mundo
-   dava a cota errada e enterrava quem andasse a pé. */
+   O deck está rodado com a implantação — testá-lo com os eixos do mundo, ou
+   com a rotação ao espelho, dava a cota errada e enterrava quem andasse a pé. */
 function superficie(x,z){
-  var D = IMP.DECK, r = rad(D.rot);
-  var dx = x-D.x, dz = z-D.z, c = Math.cos(-r), sn = Math.sin(-r);
-  var lx = dx*c - dz*sn, lz = dx*sn + dz*c;
-  if(Math.abs(lx) < D.w/2 && Math.abs(lz) < D.d/2) return 0.4;
-  if(dentroPol(LOTE,x,z)) return 0.0;
+  if(!SO_BASE){
+    var D = IMP.DECK, l = paraLocal(D.x, D.z, rad(D.rot), x, z);
+    if(Math.abs(l[0]) < D.w/2 && Math.abs(l[1]) < D.d/2) return 0.4;
+  }
+  if(dentroPol(LOTE,x,z)) return 0.06;
   return -0.15;
 }
 function podeEstar(x,z){
@@ -1639,6 +2189,7 @@ function laco(){
   raf = requestAnimationFrame(laco);
   var agora = performance.now();
   var dt = Math.min(0.05, (agora - relogio)/1000); relogio = agora;
+  for(var ai=0; ai<ANIMAR.length; ai++) ANIMAR[ai](dt);
 
   if(transicao){
     atualizarEntrada(dt);
@@ -1779,16 +2330,19 @@ function ligarControlos(){
 
 /* --------------------------------------------------- 15. interface */
 var LEGENDA = [
-  ['#F2EDE0','Hotel em L, a poente','Três pisos e cobertura fotovoltaica, com esplanada e estacionamento do lado da estrada.'],
-  ['#E4DBC6','Apartamentos, a norte','Também três pisos e fotovoltaico, com varanda corrida virada ao interior.'],
-  ['#FFFFFF','Dez moradias, a nascente','Dois pisos, terraço de cobertura com jacuzzi, viradas à piscina.'],
-  ['#3E9BC4','Piscina de 200 m² e bar','Deck, espreguiçadeiras e bar de apoio, ao centro do lote.'],
-  ['#86A455','Relvado de eventos','A sul, entre o hotel e o pomar.'],
-  ['#4C5E34','Pomar e palmeiras','Plantados na faixa junto ao limite, deixando o centro aberto.'],
-  ['#3B3F3C','Via de acesso','Contorna o construído e liga à estrada que passa no limite sudeste.'],
+  ['#F2EDE0','Hotel, a poente','Edifício principal ao longo do limite poente: três pisos, varandas, esplanada e fotovoltaico na cobertura, entrada com pala virada ao estacionamento.'],
+  ['#E8E0CE','Segundo bloco do hotel','Três pisos, entre o edifício principal e a piscina.'],
+  ['#E4DBC6','Apartamentos, a norte','Três pisos e fotovoltaico, no lado poente do lobo norte, paralelos às moradias.'],
+  ['#FFFFFF','Dez moradias, a nascente','Dois pisos, frente envidraçada, terraço e jardim virados ao interior, jacuzzi na cobertura.'],
+  ['#3E9BC4','Piscina de 200 m² e bar','Deck em pedra, espreguiçadeiras e chapéus, bar do lado das moradias.'],
+  ['#86A455','Relvado de eventos','A sudeste da piscina, com pérgula para cerimónias.'],
+  ['#4A4E4B','Estacionamento','Junto ao limite sudeste: entra-se a norte e sai-se a sul, em sentido único, com lugares marcados, canteiros e iluminação.'],
+  ['#56703A','Arbustos e jardins','Maciços de vários tamanhos em frente das moradias e ao longo do limite sudeste.'],
+  ['#4C5E34','Pomar e palmeiras','O pomar na metade sul, as palmeiras à volta do deck.'],
+  ['#3B3F3C','Via de serviço','Contorna o lote por fora e liga à estrada que passa no limite sudeste.'],
   ['#9C8A6E','Envolvente em malha','Estradas, caminhos e parcelas como faces da malha do terreno, não como imagem.'],
   ['#B0603C','Complexo desportivo','Campo, pista e bancada em volume, medidos na fotografia.'],
-  ['#B08D3E','Limite do lote','O polígono medido, 16.288 m². Liga e desliga na barra de baixo.']
+  ['#B08D3E','Limite do lote','O polígono medido, 17.500 m². Liga e desliga na barra de baixo.']
 ];
 function montarInterface(linhaLimite){
   var vistas = document.getElementById('vistas');
@@ -1844,7 +2398,7 @@ function marcarVista(i){
 /* ------------------------------------------------ 16. arranque */
 var linhaLimite = null;
 var ETAPAS = [
-  ['A abrir o terreno',      function(){ arrancarRenderer(); construirMateriais(); construirCeu(); }],
+  ['A abrir o terreno',      function(){ arrancarRenderer(); construirTexturas(); construirMateriais(); construirCeu(); }],
   ['A levantar o terreno',   function(){ construirTerreno(); }],
   ['A levantar a envolvente',function(){ construirEnvolvente(); construirEstadio(); }],
   ['A implantar o lote',     function(){ linhaLimite = construirLote(); }],
